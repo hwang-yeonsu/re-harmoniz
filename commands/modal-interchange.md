@@ -1,8 +1,8 @@
 ---
-description: "re:Harmoniz cross-scope mashup — borrow knowledge across two research scopes and mint cross-domain insights, like borrowing chords from a parallel mode. A crossover serving no open decision becomes a question, not a mashup."
+description: "re:Harmoniz fusion pass — adjacent mode finds neighbouring fields that face the same structural problem as a question and adds what transfers (with its transfer conditions) to the living answer; cross-scope mode borrows from a sibling scope and mints a cited mashup, like borrowing chords from a parallel mode."
 ---
 
-# reharm:modal-interchange — Cross-Scope Mashup
+# reharm:modal-interchange — Fusion Pass
 
 Namespaced slash entry point. Dispatches to the bundled `modal-interchange` skill so that `/reharm:modal-interchange` stays available alongside the auto-triggered skill, without loading the full skill description into every session.
 

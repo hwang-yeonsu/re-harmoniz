@@ -31,19 +31,21 @@ loop starts.
    `reharm:root` (there is nothing to evolve yet).
 2b. **Goal gate — the loop will not start unsteered.** Run
    `python3 "${CLAUDE_SKILL_DIR}/../../scripts/wiki-lint.py" --json` from the scope root and read
-   its `decisions` block. `declared: 0` (or every decision already `settled`) → **stop** and point
-   to the scope `CLAUDE.md` `### Goal & Open Decisions` block (EVOLUTION.md §1/§10). This is not a
-   warning here, unlike in the manual skills: an unattended loop auto-picks its own targets, and
-   with no open decision to steer by it will spend real tokens hardening whatever tops the frontier.
+   its `decisions` block. `unparsed_decision_rows` non-empty (a row the linter could not read, or the
+   template's placeholder left in) → **stop** until the row is fixed: the loop would stop on it
+   (`bad-scope`) every tick. `decisions.open` empty (nothing declared, or every row `settled` or `superseded`) → **stop** and point
+   to the scope `CLAUDE.md` `### Goal & Open Decisions` block (EVOLUTION.md §1/§10) — and to
+   `/reharm:voicing` in topic mode, which proposes candidate questions for the owner to pick. This is
+   not a warning here, unlike in the manual skills: an unattended loop auto-picks its own targets, and
+   with no open decision to steer by it will spend real tokens on whatever it happens to find.
    A human can notice that in one session; a loop cannot. Show the open decisions and confirm them
    before continuing — they are what every tick is measured against.
 3. **Derive, don't ask.** Compute and display — but do not question — the mechanical fields:
    - `LEDGER` = `<project>/.reharm-loop/<scope-name>.jsonl` (outside the scope, per EVOLUTION.md §8)
-   - `MAX_TARGETS` = 2 (the auditability default)
    - `STOP_ON` = reseed, change-strategy
 4. **Interview** (one AskUserQuestion call, 4 questions):
    - `MAX_ITERS` — bounded 12 (recommended for a first run) / bounded, custom N / `inf`
-   - `RUN_EXPERIMENTS` — `no` (recommended until the scope has hardened claims) / `yes`
+   - `RUN_EXPERIMENTS` — `no` (recommended until an answer has a crux only a pilot or measurement can retire) / `yes`
    - `SIBLING_SCOPE` — `none` / one of the other detected scopes
    - Invocation mode — dynamic, self-paced (recommended: ending is fail-safe) / fixed interval
      (ask the cadence, e.g. `2h`; warn it ends only via the loop's own CronDelete)

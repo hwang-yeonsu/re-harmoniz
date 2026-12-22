@@ -1,5 +1,5 @@
 ---
-description: "re:Harmoniz evolution session — one full cycle of Retrospect → Target → Mutate → Select → Record, serving one open decision; verification depth follows what rests on the node, and branches nothing rests on are pruned rather than judged."
+description: "re:Harmoniz evolution session — one cycle that makes one question's answer better: Retrospect → pick the crux with the highest value of information → dig it (direct · practice · adjacent · counter researchers) and revise the answer → red-team it (premortem · alternative · transfer) → Record. Objections become conditions, never cuts to the question."
 ---
 
 # reharm:reharmonization — Evolution Session (5 Phases, One Cycle)
