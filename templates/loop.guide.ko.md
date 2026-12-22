@@ -15,28 +15,29 @@
 
 매 스텝은 세 동작입니다:
 
-1. **JUDGE** — 활성 결정을 먼저 해소하고, `reharm:pushing`이 스코프(결정별 frontier 점수, 가지치기 대기열, lint 상태, 성숙도 census, 직전
+1. **JUDGE** — 활성 결정을 먼저 해소하고, `reharm:pushing`이 스코프(열린 질문마다의 살아있는 답과 열린 crux, 가지치기 대기열, lint 상태, 직전
    stagnation 판정)를 **읽기 전용**으로 점검하고 다음 액션을 지목합니다.
-2. **ACT** — 추천된 스킬 하나만 실행합니다: `root` / `reharmonization` / `critique` /
-   `modal-interchange` / `experiment-design` / `ensemble`. 스킬이 원래 사용자에게 넘기던
-   모든 승인을 메인 세션이 대신합니다. (단 하나 절대 받지 않는 추천: §13 딥리서치 승격 —
-   설계상 수동 전용.)
+2. **ACT** — 추천된 스킬 하나만 실행합니다: `root` / `voicing`(질문 모드) / `reharmonization` /
+   `critique` / `modal-interchange` / `experiment-design` / `ensemble`. 스킬이 원래 사용자에게
+   넘기던 모든 승인을 메인 세션이 대신합니다. (절대 받지 않는 추천: §13 딥리서치 승격, 그리고
+   소유자 전용 작업 — answerable한 질문 매듭짓기, 가치 판단 crux 판정, reframe 채택. 이런 건
+   사람용으로 적재됩니다.)
 3. **RECORD** — 루프 원장(ledger)에 JSONL 한 줄을 추가합니다.
 
-이건 **추가 스킬이 아닙니다.** 기존 7개 스킬을 네이티브 `/loop` 명령으로 *구동하는*
+이건 **추가 스킬이 아닙니다.** 기존 스킬들을 네이티브 `/loop` 명령으로 *구동하는*
 프로젝트-로컬 템플릿입니다. 플러그인의 스킬 구성은 그대로입니다.
 
 ---
 
 ## 왜 존재하는가
 
-re:Harmoniz의 7개 스킬은 전부 설계상 **"아무것도 자동으로 결정하지 않는다"** 입니다
+re:Harmoniz의 스킬은 전부 설계상 **"아무것도 자동으로 결정하지 않는다"** 입니다
 (`EVOLUTION.md` §3/§4). 타깃도 사람이 고르고, 판정도 사람이 합니다. 이 수동 규율이
 지식 품질을 지키는 헌법입니다.
 
 하지만 무인 운용이 필요할 때가 있습니다(야간 배치, 장기 누적). 그래서 이 템플릿은 그
 원칙을 **의도적으로 포기**하되, 그 override를 **스킬이 아니라 프로젝트-로컬 파일**에
-격리해 플러그인 코어를 깨끗하게 둡니다. 결과적으로 6개 스킬은 여전히 헌법을 지키고,
+격리해 플러그인 코어를 깨끗하게 둡니다. 결과적으로 스킬들은 여전히 헌법을 지키고,
 override는 *당신이* 파일을 복사해야만 작동합니다. 하는 일은 전부 되돌릴 수 있고
 (`deprecate` = 상태 플립, 삭제 아님) 이중 기록(`E####.md` + 원장)되어 사후 감사가
 가능합니다.
@@ -51,8 +52,8 @@ override는 *당신이* 파일을 복사해야만 작동합니다. 하는 일은
 |---|------|---------|
 | 00 | **LOCK** | `<ledger>.lock`이 있으면 다른 iteration 진행 중 → `STOP("overlap")`. 없으면 생성. |
 | 01 | **LOAD** | 원장 꼬리를 읽어 `N`(완료 횟수) 복구. `MAX_ITERS ≠ inf`이고 `N ≥ MAX_ITERS`면 → `STOP("count-reached")`. |
-| 02 | **JUDGE** | 스코프 `CLAUDE.md`의 `### Goal & Open Decisions` 블록에서 **활성 결정**을 먼저 해소 — 열린 결정이 없으면 `STOP("no-decisions")`. 그다음 `/reharm:pushing` 실행. 다음 액션 `R`, 근거, 최신 stagnation 판정을 취함. `R = current` → `STOP("nothing-pending")`; 판정 ∈ `STOP_ON` → `STOP("stagnation:…")`. `R`이 "목표 선언"이면 → `STOP("no-decisions")` (그 블록을 쓰는 건 소유자 몫). |
-| 03 | **ACT** | `R`에 대해 **정확히 하나**의 액션 수행. 모든 선택은 DECISION POLICY대로 자동. |
+| 02 | **JUDGE** | 스코프 `CLAUDE.md`의 `### Goal & Open Decisions` 블록을 읽음 — 열린 결정이 없으면 `STOP("no-decisions")`, 읽을 수 없는 결정 행이 있으면 `STOP("bad-scope")`. 도착한 실험 결과가 있으면 먼저 수거하고(`running` 노드든, 손으로 돌린 노드든), 실행 중인 실험이 없으면 게이트가 허용하는 `planned` 실험을 — 그 crux가 아직 열려 있을 때만 — 출발시킴(게이트가 닫혀 있으면 소유자 몫으로 기록). 그다음 루프가 할 일이 남은 결정 중에서 **활성 결정**을 해소 — 없으면 아직 들어오지 않은 `.raw/` 자료를 넣고, stale한 answerable 답에 `ensemble`, 실행 중 실험이 있으면 wait, 아니면 소유자 알림을 기록하고 `STOP("awaiting-owner")`. 그다음 `/reharm:pushing` 실행. 다음 액션 `R`, 근거, 최신 stagnation 판정을 취함. 먼저, 판정 ∈ `STOP_ON`이면(그 pushing 행이 아직 발동하는 동안) → `STOP("stagnation:…")`. 그다음 `R = current`이거나 모든 후보가 건너뛰어지면 → 활성 결정에 남은 루프 작업(voicing / reharmonization / experiment-design)을 직접 수행 — pushing은 스코프 전체를 순위 매기고 루프는 활성 결정을 따라가기 때문 — 남은 게 없을 때만 `STOP("nothing-pending")`. `R`이 "질문 지도 그리기"(voicing 토픽 모드)면 → `STOP("no-decisions")` (질문을 고르는 건 소유자 몫). |
+| 03 | **ACT** | `R`에 대해 **정확히 하나**의 액션 수행. 모든 선택은 DECISION POLICY대로 자동. 당신에게 물어야 할 스킬도 틱 안에서는 묻지 않음 — 정책이 답하거나, 당신 몫으로 기록됨. |
 | 04 | **RECORD** | 원장에 JSONL 한 줄 추가. 루프의 **유일한** 상태. |
 | 05 | **UNLOCK** | `<ledger>.lock` 제거. |
 | 06 | **NEXT ↺** | dynamic 모드: 다음 깨어남을 예약(ScheduleWakeup, prompt `<<loop.md-dynamic>>`, 1200–1800초)하거나 **생략해 종료**. interval 모드: 계속하려면 아무것도 안 하고(cron이 알아서 재발화), 끝내려면 **루프의 cron 작업을 CronDelete**. 어느 쪽이든 이렇게 `MAX_ITERS`나 정지 사유에서 자기종료한다. |
@@ -148,15 +149,16 @@ Auto-compact; 환경변수에 `DISABLE_AUTO_COMPACT` 없음). 매 tick마다 com
 
 ## 안전장치
 
-되돌리기 버튼 없는 자율은 무모합니다. 계약에 여섯을 박아 두었습니다:
+되돌리기 버튼 없는 자율은 무모합니다. 계약에 다음을 박아 두었습니다:
 
-- **스스로 목표를 만들어 내지 못합니다.** 매 tick이 스코프가 선언한 결정을 읽고 그중 하나를 기준으로 움직입니다. 열린 결정이 없으면 표적을 고르는 대신 깨끗하게 멈춥니다(`STOP("no-decisions")`). 루프는 결정을 매듭짓지도, 새로 쓰지도 않습니다 — 목표를 스스로 쓰는 루프는 눈에 띈 아무거나 최적화하게 되고, 그게 바로 무인 실행이 눈치채지 못하는 실패입니다.
-- **무인 상태의 가지치기는 보수적입니다.** 루프가 자동으로 자르는 건 명백한 경우뿐입니다(노드가 걸린 결정이 전부 `settled`이거나, 설계 결정이 그 가지를 무너뜨린 경우). *배정이 빈* 노드는 절대 자동으로 자르지 않습니다 — `serves:` 누락은 대개 묶는 걸 빠뜨린 것이고, 그걸 자르면 비용을 덜어 내는 게 아니라 할 일을 숨기게 됩니다. 그런 건 `questions/`에 사람용으로 적재하고, 두 개수 모두 원장에 남습니다(`pruned`, `needs_binding`).
+- **스스로 목표를 만들어 내지 못합니다.** 매 tick이 스코프가 선언한 결정을 읽고 그중 하나를 기준으로 움직입니다. 열린 결정이 없으면 표적을 고르는 대신 깨끗하게 멈춥니다(`STOP("no-decisions")`). 루프는 결정을 매듭짓지도, 새로 쓰지도 않습니다 — 목표를 스스로 쓰는 루프는 눈에 띈 아무거나 최적화하게 되고, 그게 바로 무인 실행이 눈치채지 못하는 실패입니다. 첫날 답(`voicing` 질문 모드)은 쓸 수 있지만, 찾아낸 reframe과 후보 질문은 사람용으로 적재할 뿐 적용하지 않습니다.
+- **소유자 판정은 소유자 몫입니다.** answerable한 답 매듭짓기, 소유자의 가치관·우선순위·위험 선호에 달린 crux 판정, 게이트가 닫힌 planned 실험 실행, 딥리서치 승격, reframe 채택 — 이런 건 `questions/`에 고정 이름으로 한 번만 적재하고 건너뛸 뿐 하지 않습니다. 그 밖에 남은 일이 없으면 루프는 더 다듬지 않고 멈춥니다(`STOP("awaiting-owner")`).
+- **무인 상태의 가지치기는 보수적입니다.** 루프가 자동으로 자르는 건 명백한 경우뿐입니다(claim이 걸린 결정이 전부 `settled`이거나, 설계 결정이 그 가지를 무너뜨린 경우). *배정이 빈* claim(`serves:` 누락은 대개 묶는 걸 빠뜨린 것), *stale* claim(superseded 결정에 걸린 것), *crux 없는* claim(어떤 열린 crux도 인용하지 않는 것)은 절대 자동으로 자르지 않습니다 — 그걸 자르면 비용을 덜어 내는 게 아니라 할 일을 숨기게 됩니다. 그런 건 `questions/`에 사람용으로 적재하고, 두 개수 모두 원장에 남습니다(`pruned`, `needs_binding`).
 - **per-scope lock** — `<ledger>.lock`(iteration 시작 ts 보관)이 스코프당 루프 하나만 허용. 동시 발화는 `STOP("overlap")`으로 빠짐. 모든 stop은 종료 전 UNLOCK하고, ~1h보다 오래된 lock은 죽은 iteration으로 간주해 회수 — 크래시 한 번이 스코프를 데드락시키지 않음.
 - **외부 원장** — 원장은 스코프 **바깥** `<project>/.reharm-loop/`에 둠. `EVOLUTION.md` §8이 스코프 안 상태파일을 금하고, 밖에 두면 `wiki-lint`가 orphan으로 잡지도 않음.
 - **되돌릴 수 있는 deprecate** — 노드를 버릴 때도 **상태 플립**일 뿐 삭제가 아님. 루프는 노드의 세대(generation)를 올리지 않음.
 - **이중 로깅** — 스킬이 `E####.md`를 쓰고 루프가 원장 한 줄(그 iteration이 건드린 노드를 담는 `targets` 필드 포함)을 추가하므로, 무인 실행도 한 스텝씩 되짚을 수 있음.
-- **표적 상한** — `MAX_TARGETS`(기본 2)가 무인 reharmonization iteration 하나가 Phase B에서 자동 선택할 노드 수를 제한. 초과 후보는 다음 tick을 기다림 — 작은 iteration이라야 감사 가능함.
+- **iteration당 crux 하나** — 무인 reharmonization tick 하나는 정보가치(VOI)로 자동 선택한 crux 하나만 팜(동률 → 가장 낮은 crux ID). 나머지는 다음 tick을 기다림 — 작은 iteration이라야 감사 가능함.
 - **수동 전용 행은 수동으로** — 딥리서치 승격 추천(`EVOLUTION.md` §13)은 절대 자동 수용하지 않음: 루프는 그 케스케이드 행을 건너뛰고 다음 후보로 넘어감. 승격은 설계상 사람의 결정.
 
 ---
@@ -188,8 +190,8 @@ Auto-compact; 환경변수에 `DISABLE_AUTO_COMPACT` 없음). 매 tick마다 com
 `<워크스페이스>/.reharm-runner/<노드-stem>/`에 실행을 구성해 본 실행 전에 **dry-run으로
 먼저 검증**합니다. 설계 층이 할 수 없는 바로 그 검증입니다(§12) — 사전등록된 조건 하에서
 EXECUTE한 뒤 보고서를 `.raw/experiments-results/`에 씁니다. Phase C가 사전등록 기준으로
-판정합니다 — 외부 runner와 정확히 같은 경로입니다. 서브는 위키를 건드리지 않고 주장을
-판정하지 않습니다. 이 격리는 §5의 오염 통제를 실행에 적용한 것이기도 합니다 — runner는
+판정합니다 — 외부 runner와 정확히 같은 경로입니다. 서브는 위키를 건드리지 않고 crux나
+주장을 판정하지 않습니다. 이 격리는 §5의 오염 통제를 실행에 적용한 것이기도 합니다 — runner는
 세션의 mutation narrative를 보지 못하므로, 세션이 바라는 결과 쪽으로 실행이 휘어질 수
 없습니다(긴 실험 로그가 루프 세션 컨텍스트에 쌓이지 않는 것은 덤입니다). goal이
 워크스페이스가 줄 수 없는 것(데이터, 하드웨어, 자격증명, 외부 서비스)을 요구하면 워커는
@@ -265,7 +267,6 @@ cp templates/loop.md  /path/to/your-project/.claude/loop.md
 # 2. CONFIG 블록을 채우고 고정한다.
 SCOPE:           /abs/path/to/scope         # .raw/ + wiki/ 포함
 MAX_ITERS:       12                          # N | inf
-MAX_TARGETS:     2                           # iteration당 Phase B 자동 선택 상한
 RUN_EXPERIMENTS: no                          # yes면 실제 코드 실행, 위 게이트 적용
 SIBLING_SCOPE:   none                        # modal-interchange 도너 스코프
 STOP_ON:         reseed, change-strategy

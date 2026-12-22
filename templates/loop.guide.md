@@ -15,29 +15,30 @@ re-feeds the file and advances the evolution loop **one step at a time**.
 
 Each step is three moves:
 
-1. **JUDGE** — the active decision is resolved first, then `reharm:pushing` inspects the scope (frontier scores per decision, prune queue, lint health,
-   maturity census, last stagnation verdict) **read-only** and names the next action.
-2. **ACT** — exactly one recommended skill runs: `root` / `reharmonization` / `critique`
-   / `modal-interchange` / `experiment-design` / `ensemble`. The main session stands in
-   for every approval the skill would normally route to you. (The one recommendation it
-   never takes: a §13 deep-research escalation — manual-only by design.)
+1. **JUDGE** — the active decision is resolved first, then `reharm:pushing` inspects the scope (each open question's living answer and its open cruxes, prune queue, lint health,
+   last stagnation verdict) **read-only** and names the next action.
+2. **ACT** — exactly one recommended skill runs: `root` / `voicing` (question mode) /
+   `reharmonization` / `critique` / `modal-interchange` / `experiment-design` / `ensemble`.
+   The main session stands in for every approval the skill would normally route to you.
+   (What it never takes: a §13 deep-research escalation, and owner-only work — settling an
+   answerable question, ruling on a values crux, adopting a reframe. Those are filed for you.)
 3. **RECORD** — one JSONL line is appended to the loop ledger.
 
 It is **not an extra skill**. It is a project-local template that *drives* the existing
-seven skills through the native `/loop` command. The plugin's skill set is unchanged.
+skills through the native `/loop` command. The plugin's skill set is unchanged.
 
 ---
 
 ## Why it exists
 
-re:Harmoniz's seven skills are all **"nothing is auto-decided"** by design
+re:Harmoniz's skills are all **"nothing is auto-decided"** by design
 (`EVOLUTION.md` §3/§4): you pick the targets, you adjudicate the verdicts. That manual
 discipline is the constitution that protects knowledge quality.
 
 But unattended operation is sometimes what you want (overnight batches, long-horizon
 accumulation). So this template **deliberately gives that up** — and isolates the
 override in a **project-local file, not a plugin skill**, so the plugin core stays
-clean. The result: the six skills still obey the constitution, and the override only
+clean. The result: the skills still obey the constitution, and the override only
 runs because *you* copied the file in. Everything it does is reversible
 (`deprecate` = a status flip, never a delete) and double-logged (`E####.md` + the
 ledger) for after-the-fact audit.
@@ -52,8 +53,8 @@ Run exactly once per firing, in this order:
 |---|------|--------------|
 | 00 | **LOCK** | If `<ledger>.lock` exists, another iteration is mid-flight → `STOP("overlap")`. Otherwise create it. |
 | 01 | **LOAD** | Read the ledger tail: `N` = completed iterations. If `MAX_ITERS ≠ inf` and `N ≥ MAX_ITERS` → `STOP("count-reached")`. |
-| 02 | **JUDGE** | Resolve the **active decision** from the scope `CLAUDE.md` `### Goal & Open Decisions` block; none open → `STOP("no-decisions")`. Then run `/reharm:pushing`. Take the next action `R`, its evidence, and the latest stagnation verdict. `R = current` → `STOP("nothing-pending")`; verdict ∈ `STOP_ON` → `STOP("stagnation:…")`. `R` = "declare the goal" → `STOP("no-decisions")` (writing that block is the owner's call). |
-| 03 | **ACT** | Perform **exactly one** action for `R`, auto-deciding every choice per the DECISION POLICY. |
+| 02 | **JUDGE** | Read the scope `CLAUDE.md` `### Goal & Open Decisions` block; none open → `STOP("no-decisions")`, and an unreadable decision row → `STOP("bad-scope")`. Collect a landed experiment result first (for a `running` node or one you ran by hand); with nothing running, launch a `planned` experiment the gate allows, if its crux is still open (or file it for you when the gate is closed). Then resolve the **active decision** among those with work the loop may do; none → land unprocessed `.raw/` material, `ensemble` on a stale answerable answer, wait on a running experiment, or file the owner notices and `STOP("awaiting-owner")`. Then run `/reharm:pushing`. Take the next action `R`, its evidence, and the latest stagnation verdict. First, verdict ∈ `STOP_ON` (while its pushing row still fires) → `STOP("stagnation:…")`. Then `R = current`, or every candidate passed over → do the active decision's remaining loop work directly (voicing / reharmonization / experiment-design), since pushing ranks the whole scope and the loop steers by the active decision — `STOP("nothing-pending")` only if none is left. `R` = "map the questions" (voicing topic mode) → `STOP("no-decisions")` (picking the questions is the owner's call). |
+| 03 | **ACT** | Perform **exactly one** action for `R`, auto-deciding every choice per the DECISION POLICY. A skill that would ask you never does inside a tick: the policy answers, or the item is filed for you. |
 | 04 | **RECORD** | Append one JSONL line to the ledger. This is the loop's **only** state. |
 | 05 | **UNLOCK** | Remove `<ledger>.lock`. |
 | 06 | **NEXT ↺** | Dynamic mode: schedule the next wakeup (ScheduleWakeup, prompt `<<loop.md-dynamic>>`, 1200–1800 s), or **omit it to end**. Interval mode: do nothing to continue (the cron re-fires), or **CronDelete the loop's job to end**. Either way, this is how the run self-terminates at `MAX_ITERS` or a stop reason. |
@@ -149,15 +150,16 @@ scheduled tasks themselves and the loop dies silently — restart it with `/loop
 
 ## Safeguards
 
-Autonomy without an undo button is reckless; the contract bakes in six:
+Autonomy without an undo button is reckless; the contract bakes these in:
 
-- **It cannot invent its own goal.** Every tick reads the scope's declared decisions and steers by one of them; with none open it stops cleanly (`STOP("no-decisions")`) instead of picking a target. The loop may settle nothing and declare nothing — a loop that writes its own goals optimizes whatever it happens to find, and that is precisely the failure an unattended run cannot notice.
-- **Pruning is conservative when unattended.** The loop auto-prunes only the unambiguous case (every decision a node serves is `settled`, or a design decision collapsed its branch). It never auto-prunes an *unassigned* node — a missing `serves:` is usually a binding gap, and cutting it would hide work rather than shed it. Those are filed in `questions/` for a human, and both counts land in the ledger (`pruned`, `needs_binding`).
+- **It cannot invent its own goal.** Every tick reads the scope's declared decisions and steers by one of them; with none open it stops cleanly (`STOP("no-decisions")`) instead of picking a target. The loop may settle nothing and declare nothing — a loop that writes its own goals optimizes whatever it happens to find, and that is precisely the failure an unattended run cannot notice. It may draft a day-one answer (`voicing` question mode), but reframes and candidate questions it finds are filed for you, never applied.
+- **Owner rulings stay yours.** Settling an answerable answer, ruling on a crux that turns on your values, priorities or risk appetite, running a planned experiment the gate keeps closed, escalating, adopting a reframe — each is filed once in `questions/` under a fixed name and skipped, never done. When nothing else is left the loop stops (`STOP("awaiting-owner")`) rather than polishing further.
+- **Pruning is conservative when unattended.** The loop auto-prunes only the unambiguous case (every decision a claim serves is `settled`, or a design decision collapsed its branch). It never auto-prunes an *unassigned* claim (a missing `serves:` is usually a binding gap), a *stale* one (bound to a superseded decision), or a *crux-less* one (no open crux cites it) — cutting those would hide work rather than shed it. They are filed in `questions/` for a human, and both counts land in the ledger (`pruned`, `needs_binding`).
 - **Per-scope lock** — `<ledger>.lock` (holding the iteration's start ts) allows only one loop per scope; a concurrent firing exits with `STOP("overlap")`. Every stop unlocks before ending, and a lock older than ~1h is treated as a dead iteration and reclaimed — so one crashed tick can't deadlock the scope.
 - **External ledger** — the ledger lives **outside** the scope at `<project>/.reharm-loop/`. `EVOLUTION.md` §8 forbids in-scope state files, and keeping it out also means `wiki-lint` never flags it as an orphan.
 - **Reversible deprecate** — discarding a node is a **status flip**, never a delete; the loop never raises a node's generation.
 - **Double logging** — the skill writes `E####.md` *and* the loop appends a ledger line (including a `targets` field naming the nodes that iteration touched), so an unattended run can be retraced step by step.
-- **Target cap** — `MAX_TARGETS` (default 2) bounds how many nodes one unattended reharmonization iteration may auto-pick in Phase B; excess candidates simply wait for the next tick. Small iterations stay auditable.
+- **One crux per iteration** — an unattended reharmonization tick digs exactly one crux, auto-picked by value of information (tie → lowest crux ID); the rest wait for the next tick. Small iterations stay auditable.
 - **Manual-only rows stay manual** — the deep-research escalation recommendation (`EVOLUTION.md` §13) is never auto-taken: the loop skips that cascade row and moves to the next candidate. Escalation is a human decision by design.
 
 ---
@@ -192,7 +194,7 @@ code workspace — authoring the run under `<workspace>/.reharm-runner/<node-ste
 (§12) — then EXECUTEs under the pre-registered Conditions and writes the report to
 `.raw/experiments-results/`. Phase C judges it against the pre-registered criterion,
 exactly as with an external runner. The sub never touches the wiki and never
-adjudicates the claim; the isolation is §5's pollution control applied to execution —
+adjudicates the crux or claim; the isolation is §5's pollution control applied to execution —
 the runner never sees the session's mutation narrative, so a run cannot be bent toward
 the result the session hopes for (and long experiment logs stay out of the loop
 session's context). If the goal needs things the workspace cannot offer (data,
@@ -270,7 +272,6 @@ cp templates/loop.md  /path/to/your-project/.claude/loop.md
 # 2. Fill in the CONFIG block, then leave it fixed.
 SCOPE:           /abs/path/to/scope         # must contain .raw/ + wiki/
 MAX_ITERS:       12                          # N | inf
-MAX_TARGETS:     2                           # Phase B auto-pick cap per iteration
 RUN_EXPERIMENTS: no                          # yes runs real code, gated above
 SIBLING_SCOPE:   none                        # donor scope for modal-interchange
 STOP_ON:         reseed, change-strategy
