@@ -811,7 +811,7 @@ class WikiLintTest(unittest.TestCase):
         self.assertEqual(data["counts"]["allowed_external"], 0)
         self.assertEqual(data["counts"]["unresolved_external"], 1)
 
-    # ---- deliverable node (0.10.0 §14: non-evolving answer synthesis) ----
+    # ---- deliverable node (§14: the living answer; introduced in 0.10.0) ----
 
     def deliverable_text(self, *, question="[[중심질문]]", omit=()) -> str:
         fm = {
@@ -1149,6 +1149,50 @@ class DeclaredDecisionsTest(unittest.TestCase):
         (self.scope / "wiki" / "claims").mkdir(parents=True)
         data = self.lint()
         self.assertEqual(data["counts"]["no_decisions_declared"], 0)
+
+    def test_missing_decision_block_is_reported_once_sources_exist(self):
+        # a 2.0 scope holds sources and answers long before any claim is minted
+        write(self.scope, "CLAUDE.md", scope_claude_md(heading=False))
+        write(
+            self.scope,
+            "wiki/sources/a.md",
+            "---\ntype: source\ntitle: A\ncreated: 2026-12-23\n---\n\n요약\n",
+        )
+        data = self.lint()
+        self.assertEqual(data["counts"]["no_decisions_declared"], 1)
+
+    def test_missing_decision_block_is_reported_once_an_answer_exists(self):
+        # a pre-1.0 scope may hold only an old deliverable: no claims, no sources
+        write(self.scope, "CLAUDE.md", scope_claude_md(heading=False))
+        write(
+            self.scope,
+            "wiki/deliverables/a.md",
+            "---\ntype: deliverable\ntitle: A\ncreated: 2026-12-23\n"
+            'updated: 2026-12-23\nquestion: "[[q]]"\n---\n\n본문\n',
+        )
+        data = self.lint()
+        self.assertEqual(data["counts"]["no_decisions_declared"], 1)
+
+    def test_the_template_placeholder_row_is_reported_but_still_declares(self):
+        write(
+            self.scope,
+            "CLAUDE.md",
+            scope_claude_md("| D1 | <the question as it will be acted on> | open |"),
+        )
+        (self.scope / "wiki").mkdir(exist_ok=True)
+        data = self.lint()
+        self.assertEqual(
+            [f["id"] for f in data["findings"]["unparsed_decision_rows"]], ["D1"]
+        )
+        self.assertEqual(data["decisions"]["open"], ["D1"])
+
+    def test_angle_brackets_inside_a_real_question_are_not_a_placeholder(self):
+        write(
+            self.scope, "CLAUDE.md", scope_claude_md("| D1 | <B>를 A에 쓸까 | open |")
+        )
+        (self.scope / "wiki").mkdir(exist_ok=True)
+        data = self.lint()
+        self.assertEqual(data["findings"]["unparsed_decision_rows"], [])
 
     def test_serves_resolving_to_a_declared_decision_is_quiet(self):
         write(
@@ -1948,6 +1992,215 @@ class FullDepthChallengeTest(unittest.TestCase):
         self._pair(a_fm="full_depth_challenges: 0", b_fm="full_depth_challenges: 0")
         data = self.lint()
         self.assertEqual(data["counts"]["gate_without_full_depth"], 2)
+        self.assertTrue(data["clean"])
+
+
+def answer_text(
+    *, question="D1", body="## Cruxes\n| ID | Crux |\n|---|---|\n", extra_fm=""
+) -> str:
+    """A §14 living answer: the deliverable keys plus a body (crux table by default)."""
+    fm = (
+        '---\ntype: deliverable\ntitle: "잠정 판결"\ncreated: 2026-12-23\n'
+        f"updated: 2026-12-23\nquestion: {question}\n"
+    )
+    if extra_fm:
+        fm += extra_fm + "\n"
+    return fm + "---\n\n# 질문\n\n**Bottom line:** 파일럿.\n\n" + body + "\n"
+
+
+class LivingAnswerTest(unittest.TestCase):
+    """§14 (2.0.0): the answer to each open decision is the unit of evolution.
+
+    Two warnings steer the answer-first loop: an open decision with no living
+    answer (research has nothing to aim at — `reharm:voicing` writes it), and
+    an answer with no `## Cruxes` table (sessions pick their target from it).
+    Both stay quiet until a decision is open, and neither breaks `clean`."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.scope = Path(self._tmp.name)
+        self.addCleanup(self._tmp.cleanup)
+
+    def lint(self) -> dict:
+        proc = run_lint(self.scope)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        return json.loads(proc.stdout)
+
+    def _decisions(self, *rows: str):
+        write(self.scope, "CLAUDE.md", scope_claude_md(*rows))
+        (self.scope / "wiki").mkdir(exist_ok=True)
+
+    def test_an_open_decision_without_an_answer_is_reported(self):
+        self._decisions("| D1 | B를 A에 쓸까 | open |", "| D2 | C로 갈까 | open |")
+        write(self.scope, "wiki/deliverables/d1-answer.md", answer_text(question="D1"))
+        data = self.lint()
+        self.assertEqual(
+            [f["id"] for f in data["findings"]["open_decision_without_answer"]], ["D2"]
+        )
+
+    def test_an_empty_scope_with_an_open_decision_already_needs_its_answer(self):
+        # answer-first: unlike `no_decisions_declared`, this fires before any node exists
+        self._decisions("| D1 | B를 A에 쓸까 | open |")
+        data = self.lint()
+        self.assertEqual(data["counts"]["open_decision_without_answer"], 1)
+
+    def test_settled_and_superseded_decisions_need_no_answer(self):
+        self._decisions(
+            "| D1 | 끝난 것 | settled |", "| D2 | 바뀐 것 → D3 | superseded |"
+        )
+        data = self.lint()
+        self.assertEqual(data["counts"]["open_decision_without_answer"], 0)
+
+    def test_a_scope_with_no_declared_decisions_stays_quiet(self):
+        write(self.scope, "CLAUDE.md", scope_claude_md(heading=False))
+        write(
+            self.scope, "wiki/deliverables/a.md", answer_text(question='"[[중심질문]]"')
+        )
+        data = self.lint()
+        self.assertEqual(data["counts"]["open_decision_without_answer"], 0)
+        self.assertEqual(data["counts"]["answer_missing_cruxes"], 0)
+
+    def test_the_question_key_matches_quoted_or_bare(self):
+        self._decisions("| D1 | 하나 | open |", "| D2 | 둘 | open |")
+        write(self.scope, "wiki/deliverables/a.md", answer_text(question="D1"))
+        write(self.scope, "wiki/deliverables/b.md", answer_text(question='"D2"'))
+        data = self.lint()
+        self.assertEqual(data["counts"]["open_decision_without_answer"], 0)
+
+    def test_a_trailing_yaml_comment_on_the_question_key_still_answers(self):
+        # the §2 schema example writes `question: D1   # what this answers …`
+        self._decisions("| D1 | 하나 | open |", "| D2 | 둘 | open |")
+        write(
+            self.scope,
+            "wiki/deliverables/a.md",
+            answer_text(question="D1   # 정체성 키"),
+        )
+        write(
+            self.scope, "wiki/deliverables/b.md", answer_text(question='"D2"  # 인용')
+        )
+        data = self.lint()
+        self.assertEqual(data["findings"]["open_decision_without_answer"], [])
+
+    def test_a_list_valued_question_answers_nothing_and_does_not_crash(self):
+        self._decisions("| D1 | 하나 | open |")
+        write(self.scope, "wiki/deliverables/a.md", answer_text(question="\n  - D1"))
+        data = self.lint()
+        self.assertEqual(
+            [f["id"] for f in data["findings"]["open_decision_without_answer"]], ["D1"]
+        )
+        self.assertEqual(data["counts"]["answer_missing_cruxes"], 0)
+
+    def test_an_answer_without_a_crux_table_is_reported(self):
+        self._decisions("| D1 | 하나 | open |")
+        write(
+            self.scope,
+            "wiki/deliverables/a.md",
+            answer_text(body="## Answer\n본문에 cruxes라는 단어만 있다.\n"),
+        )
+        data = self.lint()
+        self.assertEqual(
+            [f["path"] for f in data["findings"]["answer_missing_cruxes"]],
+            ["wiki/deliverables/a.md"],
+        )
+
+    def test_any_heading_level_and_a_trailing_comment_count_as_the_crux_table(self):
+        self._decisions("| D1 | 하나 | open |", "| D2 | 둘 | open |")
+        write(self.scope, "wiki/deliverables/a.md", answer_text(question="D1"))
+        write(
+            self.scope,
+            "wiki/deliverables/b.md",
+            answer_text(question="D2", body="### Cruxes  <!-- §14 -->\n| C1 | … |\n"),
+        )
+        data = self.lint()
+        self.assertEqual(data["counts"]["answer_missing_cruxes"], 0)
+
+    def test_a_cruxes_heading_inside_a_code_fence_is_not_the_crux_table(self):
+        self._decisions("| D1 | 하나 | open |")
+        body = "## Answer\n예시:\n\n```markdown\n## Cruxes\n| ID | Crux |\n```\n"
+        write(self.scope, "wiki/deliverables/a.md", answer_text(body=body))
+        data = self.lint()
+        self.assertEqual(
+            [f["path"] for f in data["findings"]["answer_missing_cruxes"]],
+            ["wiki/deliverables/a.md"],
+        )
+
+    def test_two_answers_to_one_open_decision_are_reported(self):
+        # §14: identity = the question; a second page splits the evolution in two
+        self._decisions("| D1 | 하나 | open |", "| D2 | 둘 | open |")
+        write(self.scope, "wiki/deliverables/a.md", answer_text(question="D1"))
+        write(self.scope, "wiki/deliverables/b.md", answer_text(question="D1"))
+        write(self.scope, "wiki/deliverables/c.md", answer_text(question="D2"))
+        data = self.lint()
+        dups = data["findings"]["duplicate_answer"]
+        self.assertEqual([f["question"] for f in dups], ["D1"])
+        self.assertEqual(
+            sorted(dups[0]["paths"]),
+            ["wiki/deliverables/a.md", "wiki/deliverables/b.md"],
+        )
+        self.assertIn("`question:`", dups[0]["hint"])
+        self.assertTrue(data["clean"])
+
+    def test_a_folded_answer_pointing_at_the_survivor_answers_nothing(self):
+        # the fold contract (§14): the folded page re-keys `question:` to the survivor
+        self._decisions("| D1 | 하나 | open |")
+        write(self.scope, "wiki/deliverables/a.md", answer_text(question="D1"))
+        write(
+            self.scope,
+            "wiki/deliverables/b.md",
+            answer_text(question='"[[a]]"', body="Folded into [[a]] (2026-12-23)."),
+        )
+        data = self.lint()
+        self.assertEqual(
+            (
+                data["counts"]["duplicate_answer"],
+                data["counts"]["answer_missing_cruxes"],
+                data["counts"]["open_decision_without_answer"],
+            ),
+            (0, 0, 0),
+        )
+        self.assertTrue(data["clean"])
+
+    def test_an_answer_to_a_settled_decision_needs_no_crux_table(self):
+        # a pre-2.0.0 deliverable keeps its four-section contract untouched
+        self._decisions("| D1 | 끝난 것 | settled |")
+        write(
+            self.scope,
+            "wiki/deliverables/a.md",
+            answer_text(body="## Answer\n## Open caveats\n"),
+        )
+        data = self.lint()
+        self.assertEqual(data["counts"]["answer_missing_cruxes"], 0)
+
+    def test_optional_answer_evolution_keys_are_validated_when_present(self):
+        self._decisions("| D1 | 하나 | open |")
+        write(
+            self.scope,
+            "wiki/deliverables/ok.md",
+            answer_text(
+                extra_fm="generation: 2\nconfidence: medium\nlast_challenged: 2026-12-23"
+            ),
+        )
+        write(
+            self.scope,
+            "wiki/deliverables/bad.md",
+            answer_text(extra_fm="generation: two\nconfidence: sure"),
+        )
+        data = self.lint()
+        self.assertEqual(
+            [f["path"] for f in data["findings"]["missing_frontmatter"]],
+            ["wiki/deliverables/bad.md"],
+        )
+        self.assertEqual(
+            sorted(data["findings"]["missing_frontmatter"][0]["invalid"]),
+            ["confidence", "generation"],
+        )
+
+    def test_living_answer_signals_never_break_clean(self):
+        self._decisions("| D1 | 하나 | open |", "| D2 | 둘 | open |")
+        write(self.scope, "wiki/deliverables/a.md", answer_text(body="## Answer\n"))
+        data = self.lint()
+        self.assertEqual(data["counts"]["open_decision_without_answer"], 1)
+        self.assertEqual(data["counts"]["answer_missing_cruxes"], 1)
         self.assertTrue(data["clean"])
 
 

@@ -117,8 +117,8 @@ class BoundaryScoreTest(unittest.TestCase):
         self.assertEqual(data["results"][0]["title_key"], "노드")
 
     def test_deliverable_pages_are_not_scoreable(self):
-        # Deliverables (§14) are non-evolving answer snapshots — like meta and
-        # experiment they must never skew the frontier graph.
+        # Deliverables (§14) are living answers, targeted through their crux
+        # table — like meta and experiment they must never skew the frontier graph.
         today = date.today().isoformat()
         write_node(self.scope, "wiki/claims/노드.md", title="노드", updated=today)
         write_node(

@@ -65,8 +65,8 @@ TERMINAL_STATUSES = frozenset({"deprecated", "pruned"})
 # Aligned with EVOLUTION.md §1 (anatomy) and §2 (type enum). The protocol's
 # only non-evolving aux files are index/hot/log/overview and the meta/ tree.
 # `experiment` nodes (§2, §12) are pre-registration design records and
-# `deliverable` nodes (§14) are non-evolving answer snapshots, not knowledge
-# nodes — excluded from the frontier graph so they never skew a claim's score.
+# `deliverable` nodes (§14) are living answers, targeted through their crux
+# table rather than the graph — excluded so they never skew a claim's score.
 EXCLUDE_TYPES = {"meta", "experiment", "deliverable"}
 EXCLUDE_FILENAMES = {"index.md", "log.md", "hot.md", "overview.md"}
 EXCLUDE_PATH_PREFIXES = ("wiki/meta/",)
