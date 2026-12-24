@@ -159,8 +159,8 @@ JUDGE finds what is left of its work.
             • `.raw/` material not yet landed, as pushing counts it → R = root;
             • an open question's answer that is stale (§14) → R = ensemble on it;
             • an open question's answer that is not ANSWERABLE yet, with no `modal-interchange` line in log.md
-              since its `updated`, where SIBLING_SCOPE holds something to cite (an answer, claim or mashup) or
-              its `## Adjacent evidence` is empty (web search disabled → only the sibling case) →
+              dated on or after its `updated`, where SIBLING_SCOPE holds something to cite (an answer, claim or
+              mashup) or its `## Adjacent evidence` is empty (web search disabled → only the sibling case) →
               R = modal-interchange on it;
             • a run this loop launched is still going → R = wait;
             • none → file every OWNER-ONLY item not yet filed; an item was PASSED OVER → STOP("stuck"), else
