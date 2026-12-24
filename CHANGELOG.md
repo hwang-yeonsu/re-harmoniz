@@ -102,6 +102,29 @@ signals are warnings that never break `clean`.
   experiment the gate allows only while its crux is open, and stops with `bad-scope` on an unreadable
   decision row; when pushing offers nothing the loop may take, the loop does the active decision's
   remaining work directly instead of stopping. No skill asks the owner inside a tick.
+- **The loop runs step after step** and stops only for what is the owner's to decide. In dynamic mode
+  a tick's first call schedules the next one, which can only start once the tick is over: ticks follow
+  each other without a pause (it used to be 20–30 minutes), and a tick that dies on an error is followed
+  too. The lock carries the session ID, so the next tick takes over at once; a loop you interrupt stays
+  stopped (while an experiment is running, tell it to stop instead: the run's end wakes the session). A
+  finished experiment wakes the loop by itself, so waiting for one no longer polls. The idle-time fusion
+  pass is reachable (`awaiting-owner` used to end the run before it), and skips an answer that is ready
+  to settle and a sibling scope with nothing to cite. A stop reports each question's verdict and what
+  waits for the owner, and `/loop` picks up from there after `/reharm:critique`.
+- **One stuck item no longer ends a run.** An action gets one retry and a stagnation verdict one remedy;
+  what still does not move is passed over for the rest of the run (ledger field `passed`), and the loop
+  goes on with everything else, a stalled question's measurements included, before it stops with
+  `stuck`. Your own `/loop` marks the start of a run in the ledger, so a restart gets a fresh count and
+  tries those items again.
+- **Runs the loop cannot finish are handed over in a form it can pick up again**: a `run-` verdict in
+  `reharm:critique` (supplied · will run it · will watch it in the rollout · dropped), after which the
+  loop registers an abandoned run afresh; `runner: owner` on a pre-registration only the owner can run,
+  so no worker is sent to imitate a production rollout; and a launch line in the node, so a run that
+  was lost is told from one started by hand. A pass/fail limit only the owner can set gets a
+  provisional value and is filed as a `ruling`; the loop never turns a verdict on it, and the ruled value
+  replaces it.
+- **`tests/test_loop_template.py`** — Claude Code cuts `loop.md` at 25,000 bytes; the test keeps the
+  template below that, since the steps that unlock and end the loop sit at its end.
 
 ### Changed
 
@@ -139,8 +162,9 @@ signals are warnings that never break `clean`.
   dot-prefixed tool state and sources root already failed to land.
 - **Staleness is exact** (§14): every revision links each source it read whose implications name
   the question — inline, or on an `Also read:` line — so stale means a source naming the question
-  that the answer does not link, or a crux the owner ruled after `updated`. One refresh clears both;
-  no date arithmetic decides it. Phase E stores the final lint, run after the eval exists, as
+  that the answer does not link, or an owner ruling whose crux row critique marked
+  `not folded in yet`. One refresh clears both; no date arithmetic decides it (dates cannot tell two
+  events of one day apart). Phase E stores the final lint, run after the eval exists, as
   `wiki/meta/lint/E####.json`.
 - **`reharm:modal-interchange`**: adjacent mode added; cross-scope mashups also land in the
   requesting answer as an `## Adjacent evidence` row. Every outcome — including none found — logs a
@@ -148,6 +172,24 @@ signals are warnings that never break `clean`.
 - **`reharm:experiment-design`**: targets cruxes only a measurement or a pilot can retire; for a pilot
   the CONFIRM/REFUTE rows are the adopt and kill criteria. It asks once for a missing workspace path —
   never when run unattended — and the handoff says to flip the node to `running` at launch.
+- **Loop CONFIG meanings**: `MAX_ITERS` counts one run, not the ledger's lifetime — starting `/loop`
+  again starts a new count (the wizard now recommends 30), and ticks spent waiting for a run do not
+  count. `STOP_ON` makes the loop leave a decision alone, not stop, once the verdict's remedy
+  (re-exploring, re-aiming, a wider scan) has run and the next session still earns it.
+- **A run that comes back blocked or times out** is filed for the owner (`run-<ID>-<C#>`) and the loop
+  goes on with the rest; one that was lost (it ended without a report, say because the session was
+  closed) is launched once more first; `reharm:pushing` lists its crux as waiting
+  instead of recommending the same design again.
+- **No crux is left without a route, and no session's work passes for more than it is**: a crux row with
+  a missing or unknown probe kind reads as `dig`; `reharm:ensemble` hands a `pilot` or `escalate` crux
+  whose evidence has landed to the next session; a session's revision carries an `**Unresolved:**` line
+  until its red team has run, so one cut short never looks like one that survived.
+- **`templates/runner-worker.md`** starts a long run detached and waits for it: Claude Code kills a
+  background command after 30 minutes by default, and a worker that returns early reads as a lost run.
+  A worker sent after a lost run picks up what the first one left, finished or still going.
+- **`reharm:loop-setup`** does not ask again for values given in the command, asks for a missing
+  code-workspace path while you are still there, and warns that a permission prompt stops an
+  unattended loop.
 - **Templates and docs**: the scope `CLAUDE.md` template (question-shaped decision rows, the red team
   in the verification summary), the E#### report (`## Question & Crux`, `## Answer revision`,
   `## Red team`) and index (a Questions table first) templates, the loop template and both guides,
@@ -160,6 +202,7 @@ signals are warnings that never break `clean`.
 - `.reharm-draft/` staging and per-source claim drafting in `reharm:root` (claims are minted in
   sessions, against a crux).
 - `MAX_TARGETS` from the loop CONFIG — an iteration digs exactly one crux.
+- The loop's `exec-blocked-needs-human` stop — see the blocked run above.
 
 ### Upgrading
 

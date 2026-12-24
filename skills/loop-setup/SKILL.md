@@ -41,29 +41,38 @@ loop starts.
    A human can notice that in one session; a loop cannot. Show the open decisions and confirm them
    before continuing — they are what every tick is measured against.
 3. **Derive, don't ask.** Compute and display — but do not question — the mechanical fields:
-   - `LEDGER` = `<project>/.reharm-loop/<scope-name>.jsonl` (outside the scope, per EVOLUTION.md §8)
+   - `LEDGER` = `<project>/.reharm-loop/<scope-name>.jsonl` (outside the scope, per EVOLUTION.md §8);
+     create the folder
    - `STOP_ON` = reseed, change-strategy
-4. **Interview** (one AskUserQuestion call, 4 questions):
-   - `MAX_ITERS` — bounded 12 (recommended for a first run) / bounded, custom N / `inf`
+4. **Interview** (one AskUserQuestion call) — only what the arguments and step 2 left open; a value the
+   user already gave is shown, not asked again:
+   - `MAX_ITERS` — bounded 30 (recommended) / bounded, custom N / `inf`. It is a cost ceiling per run, not
+     a target: the loop ends by itself once only the owner's work is left, and a question with two
+     experiments takes about 15 ticks to get there
    - `RUN_EXPERIMENTS` — `no` (recommended until an answer has a crux only a pilot or measurement can retire) / `yes`
-   - `SIBLING_SCOPE` — `none` / one of the other detected scopes
-   - Invocation mode — dynamic, self-paced (recommended: ending is fail-safe) / fixed interval
+   - `SIBLING_SCOPE` — `none` / one of the other detected scopes (none detected → `none`, unasked)
+   - Invocation mode — dynamic, self-paced (recommended: no idle time, no job left behind) / fixed interval
      (ask the cadence, e.g. `2h`; warn it ends only via the loop's own CronDelete)
 5. **Experiment gate pre-check** (only when `RUN_EXPERIMENTS = yes`). Read the scope `CLAUDE.md`:
-   - Workspace path (§2 Metadata) missing or nonexistent → warn that every experiment tick will
-     stop at design + `exec-blocked`, and offer to flip `RUN_EXPERIMENTS` back to `no`.
+   - Workspace path (§2 Metadata) missing or nonexistent → ask for it now and record the answer there
+     (an unattended tick cannot ask, so every run would end up filed for the owner instead); no
+     workspace → set `RUN_EXPERIMENTS` to `no`.
    - Workspace exists, runner entry (§6 Toggles) set → report the external-runner lane.
    - Workspace exists, runner entry blank → report the default lane: experiment-design records the
      plugin's **runner-worker** (`templates/runner-worker.md`) as each node's `runner:`, and the loop
      launches it as an isolated background sub-agent that operationalizes (dry-run first) and
-     executes in the workspace (see the template's ACT step b). An empty workspace is fine.
-   - Then ask `EXP_TIMEOUT` (second AskUserQuestion: e.g. `2h` / `8h` / `none`).
-6. **Write `.claude/loop.md`.** Copy `${CLAUDE_SKILL_DIR}/../../templates/loop.md` **verbatim**,
-   replacing only the CONFIG `«»` values with the answers. Never edit any other section — the rest
+     executes in the workspace (the template's ACT, EXECUTE). An empty workspace is fine.
+   - Then ask `EXP_TIMEOUT` (second AskUserQuestion: e.g. `2h` / `8h` / `none`; with `none` a run
+     that hangs is waited for without limit).
+6. **Write `.claude/loop.md`.** Copy `${CLAUDE_SKILL_DIR}/../../templates/loop.md` **verbatim** — with
+   `cp`, never by retyping it — then edit only the CONFIG `«»` values. Never edit any other section — the rest
    is the contract, and re-running this wizard after a plugin upgrade is how template fixes
    propagate. Before overwriting an existing file, show the CONFIG diff and require explicit
-   confirmation; if `<LEDGER>.lock` exists and is younger than ~1h, stop — a loop may be mid-flight.
-7. **Start the loop — same invocation, no second command.** Invoke the native loop via the Skill
+   confirmation; if `<LEDGER>.lock` exists, is younger than ~1h and names another session, stop — a loop may
+   be mid-flight.
+7. **Start the loop — same invocation, no second command.** First say this once: a permission prompt
+   stops an unattended loop until somebody answers it, so run it in auto mode (Shift+Tab switches) or
+   with the tools it needs already allowed. Then invoke the native loop via the Skill
    tool: dynamic → `Skill(skill: "loop")` with empty args; interval → `Skill(skill: "loop",
    args: "<cadence>")` (the cadence ONLY — any prompt text would bypass loop.md). Then follow the
    instructions it returns: they schedule the pacing and run the first tick immediately.
@@ -72,15 +81,15 @@ loop starts.
    (dynamic) or the recurring cron job (interval). If loop.md was ignored or no next firing exists,
    the build's loop feature gates are off — say so plainly and stop; do not fake a loop by hand.
    Close by telling the user: keep the session open and the machine awake; to stop it early, tell the
-   loop to stop and it ends itself explicitly (stops re-arming, and CronDeletes its own job if it made
-   one); mid-run compaction is safe, `/clear` kills it.
+   loop to stop and it ends itself explicitly (cancels the scheduled tick, and CronDeletes its own job if it
+   made one); mid-run compaction is safe, `/clear` kills it.
 
 ## Constraints
 
 - **CONFIG only.** The wizard fills `«»` placeholders; every other line of loop.md ships verbatim
   from the plugin template.
 - **Never overwrite silently.** An existing `.claude/loop.md` is replaced only after showing the
-  CONFIG diff and getting explicit confirmation; a fresh `<LEDGER>.lock` stops the wizard.
+  CONFIG diff and getting explicit confirmation; another session's fresh `<LEDGER>.lock` stops the wizard.
 - **Validate at the boundary.** A scope without `.raw/` + `wiki/` is rejected here, not at tick 1;
   a scope with no open decision is rejected here, not after N ticks of unsteered hardening; an
   impossible experiment gate is surfaced here, not at iteration N.
