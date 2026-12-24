@@ -34,8 +34,9 @@ inside one, and no stop while any open decision still has work the loop may do.
                               disabled → only if the scope holds something on it no session has read) →
                               reharmonization;
                             · an open `pilot` crux with no run pending (no `planned` or `running` node, no open
-                              `run-` notice) → experiment-design, also when only the owner can run it; with a
-                              `planned` node the GATE passes and no other run going → launch it.
+                              `run-` notice, no landed result its answer does not link yet: that one gets a refresh)
+                              → experiment-design, also when only the owner can run it; with a `planned` node the
+                              GATE passes and no other run going → launch it.
 - PASSED OVER             : an item that failed twice, or a decision whose stagnation outlived its remedy. The
                             ledger line that gives it up names it in `passed`; the rest of THIS RUN (step 2)
                             skips it and goes on with everything else. One stuck item never ends the run. Such a
@@ -116,16 +117,22 @@ JUDGE finds what is left of its work.
             reply tells you to end the turn: do NOT, this tick starts here. INTERVAL mode → no such call.
             The user's own /loop, in either mode → a run starts: mark it in that same message, with Bash
             `mkdir -p <LEDGER's folder>; echo "{\"R\":\"start\",\"session\":\"$CLAUDE_CODE_SESSION_ID\",\"ts\":\"$(date -Iseconds)\"}" >> <LEDGER>`.
-1. LOCK   — `<LEDGER>.lock` holds `<ISO ts> <session id>` (Bash: `$CLAUDE_CODE_SESSION_ID`). If it exists:
-            · written by THIS session → an earlier tick died half-way (a session runs one at a time) → take it over;
+1. LOCK   — `<LEDGER>.lock` holds `<ISO ts> <session id>` (Bash: `$CLAUDE_CODE_SESSION_ID`) and, below it, the
+            action once ACT has begun. If it exists:
+            · written by THIS session → an earlier tick died half-way (a session runs one at a time) → note the
+              action it holds, take it over;
             · another session's, younger than ~1h → a live loop → STOP("overlap"): the lock is not yours, so
               leave it and the LEDGER alone, and name both in the report;
             · older than ~1h → abandoned → take it over.
             Then write your own.
 2. LOAD   — THIS RUN = the LEDGER's lines after this session's last `start` (none → write step 0's mark now). One of
-            them has `stop` set → the run is over: UNLOCK, end it again per step 7, do nothing else. N = its lines
-            without `start` and `wait`; N ≥ MAX_ITERS → STOP("count-reached"). Take the last line's R, result
-            and `error`.
+            them has `stop` set → the run is over: UNLOCK, end it again per step 7, do nothing else.
+            A tick died (step 1) before its RECORD (no step 5 line newer than the lock), and this firing is not the
+            user's /loop (they may have interrupted it) → append {"R": "died", "error": "<the lock's action, or
+            JUDGE if it holds none>", "passed": [], "ts": "<ISO 8601>"}: one failure of that action. A second in
+            THIS RUN → PASS IT OVER, in that same line; JUDGE twice in a row → STOP("stuck").
+            N = THIS RUN's lines without `start` and `wait`; N ≥ MAX_ITERS → STOP("count-reached"). Take the last line's
+            R, result and `error`.
 3. JUDGE  — find R, this tick's one action, never an item PASSED OVER in THIS RUN:
             (a) Lint `unparsed_decision_rows` non-empty → STOP("bad-scope"): a row nobody can read steers
             nothing. `decisions.open` empty → STOP("no-decisions").
@@ -138,10 +145,11 @@ JUDGE finds what is left of its work.
               - over without a report, because its task ended or that line names another session (a job
                 submitted to a runner outlives both: ask the runner) → lost, not blocked: R = experiment-design,
                 EXECUTE it once more (the worker picks up what is still going or done);
-              - lost after two launches in THIS RUN, or still going past EXP_TIMEOUT → stop its task and the
-                process in its `run.pid` (`<workspace>/.reharm-runner/<node>/`), `abandoned`, file
-                `run-<ID>-<C#>`, go on.
-              One without such a line was started by hand: leave it.
+              - lost after two launches in THIS RUN, or still going past EXP_TIMEOUT → stop its task and, once
+                `ps` shows that the PID in `<workspace>/.reharm-runner/<node>/run.pid` really is this run, its whole
+                process group (`kill -- -<PID>`; none of it may survive), `abandoned`, file `run-<ID>-<C#>`, go on.
+              One `Launched` by the owner: leave it. No such line (started by hand, or by a 1.x loop) → leave it
+              too, and file `run-<ID>-<C#>`: is it still going? It holds up every other run.
             • none `running`, and a `planned` one, oldest first, serves an open decision through a crux still open
               (or `robust` on this very pilot) → GATE passes → R = experiment-design, straight to EXECUTE; only
               the runner is missing → R = experiment-design, DESIGN (it records the default one); otherwise file
@@ -165,10 +173,11 @@ JUDGE finds what is left of its work.
               (THIS RUN's lines show both), or there is no remedy (`reseed`, web search disabled, nothing to
               land) → PASS OVER the decision and judge again.
             • `current`, or every candidate passed over → do the ACTIVE DECISION's LOOP WORK directly.
-4. ACT    — perform EXACTLY ONE action for R. No skill asks the owner inside a tick: the DECISION POLICY answers,
-            or the item is filed as OWNER-ONLY. A skill's closing "stop" or "hand off" ends the skill, not the
-            tick — go on to step 5. Spawn sub-agents in the FOREGROUND (`run_in_background: false`; several in
-            one message run in parallel), so the tick outlives them; only an experiment runs in the background.
+4. ACT    — append `<R> <its target>` to the lock, then perform EXACTLY ONE action for R. No skill asks the owner
+            inside a tick: the DECISION POLICY answers, or the item is filed as OWNER-ONLY. A skill's closing "stop"
+            or "hand off" ends the skill, not the tick — go on to step 5. Spawn sub-agents in the FOREGROUND
+            (`run_in_background: false`; several in one message run in parallel), so the tick outlives them; only an
+            experiment runs in the background.
             • root              → `/reharm:root SCOPE` (only what lies in `.raw/`; it fetches nothing new)
             • voicing           → `/reharm:voicing SCOPE <ID>`
             • reharmonization   → `/reharm:reharmonization SCOPE`
@@ -196,7 +205,7 @@ JUDGE finds what is left of its work.
             • wait              → nothing.
             • the action failed — an error, a denied tool, or (any R but a session) its trigger stands exactly as
               before → record what in `error`; the next tick retries from the state it finds. The same action
-              failed before in THIS RUN → PASS IT OVER; a launch is also filed as `run-<ID>-<C#>`, its node
+              failed or died before in THIS RUN → PASS IT OVER; a launch is also filed as `run-<ID>-<C#>`, its node
               back to `planned`.
 5. RECORD — append ONE JSONL line to the LEDGER, the loop's ONLY state (the skills update the scope's own files):
             {"n": <running number>, "scope": "SCOPE", "R": "<R>", "cmd": "<command run>",
@@ -206,7 +215,7 @@ JUDGE finds what is left of its work.
              "gate": <null|"exec-blocked">, "exp": <null|"launched"|"waiting"|"imported"|"abandoned">,
              "error": <null|"<what failed>">, "passed": ["<D# | D#/C# | node given up in this tick>"],
              "ts": "<ISO 8601>", "stop": <null|"<reason>">}
-6. UNLOCK — remove `<LEDGER>.lock`.
+6. UNLOCK — remove `<LEDGER>.lock`, if it still names this session.
 7. NEXT   — • DYNAMIC → no ScheduleWakeup call since THIS firing began? Make step 0's call now, or the
               loop ends here. Otherwise the next tick is armed: end the turn.
               Two cases replace it, with one more ScheduleWakeup:
@@ -227,7 +236,8 @@ Every stop still does RECORD, UNLOCK and NEXT (which cancels the armed tick); `o
                          proposes candidates); a loop that invents its own goals optimizes whatever it finds.
 - count-reached        — MAX_ITERS iterations done; /loop starts the next run.
 - stuck                — everything else is done; what is left failed twice, or its stagnation remedy did not
-                         help. The report names it (`passed`); the next `/loop` tries it again.
+                         help (or JUDGE died twice in a row). The report names it (`passed`); the next `/loop`
+                         tries it again.
 - user                 — the user said stop: record it, or a run that finishes later would start the loop again.
 - bad-scope · overlap  — fix the unreadable decision row · another session is running this loop.
 

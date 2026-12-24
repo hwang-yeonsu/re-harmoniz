@@ -17,7 +17,8 @@ loop starts.
 ## Procedure
 
 1. **Fast path.** If `<project>/.claude/loop.md` already exists AND its CONFIG block has no
-   unfilled `«»` placeholders: diff its non-CONFIG body against
+   unfilled `«»` placeholders (one left at `EXP_TIMEOUT` is no reason to ask again — write `none` there: older
+   wizards never filled it when experiments were off): diff its non-CONFIG body against
    `${CLAUDE_SKILL_DIR}/../../templates/loop.md`.
    - Body matches the current template → print the current CONFIG and ask (AskUserQuestion) —
      *start with this config* / *re-run the wizard* / *stop*. Start → go to step 7.
@@ -44,6 +45,7 @@ loop starts.
    - `LEDGER` = `<project>/.reharm-loop/<scope-name>.jsonl` (outside the scope, per EVOLUTION.md §8);
      create the folder
    - `STOP_ON` = reseed, change-strategy
+   - `EXP_TIMEOUT` = `none` (step 5 asks for it when `RUN_EXPERIMENTS = yes`)
 4. **Interview** (one AskUserQuestion call) — only what the arguments and step 2 left open; a value the
    user already gave is shown, not asked again:
    - `MAX_ITERS` — bounded 30 (recommended) / bounded, custom N / `inf`. It is a cost ceiling per run, not

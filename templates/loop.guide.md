@@ -55,12 +55,12 @@ Run exactly once per firing, in this order:
 | # | Step | What happens |
 |---|------|--------------|
 | 00 | **ARM** | Dynamic mode: the first call of every tick schedules the next one, 60 s ahead. A wakeup fires only once the running turn is over, so the next tick starts when this one ends — also when this one dies on an error. Your own `/loop` also marks the start of a run in the ledger. |
-| 01 | **LOCK** | `<ledger>.lock` holds the start time and the session ID. Another session's fresh lock → `STOP("overlap")`. This session's own lock means an earlier tick died half-way, so the tick takes it over; so does anyone after ~1 h. |
-| 02 | **LOAD** | Read the ledger tail: the last result, and `N` = iterations in this run (since your last `/loop`, waits not counted). `N ≥ MAX_ITERS` → `STOP("count-reached")`. |
+| 01 | **LOCK** | `<ledger>.lock` holds the start time and the session ID. Another session's fresh lock → `STOP("overlap")`. This session's own lock means an earlier tick died half-way, so the tick takes it over; so does anyone after ~1 h. From ACT on the lock also names the action, so that tick is on record. |
+| 02 | **LOAD** | Read the ledger tail: the last result, and `N` = iterations in this run (since your last `/loop`, waits not counted). A tick that died counts too, and as one failure of what it was doing. `N ≥ MAX_ITERS` → `STOP("count-reached")`. |
 | 03 | **JUDGE** | Find the one action `R`. (a) An unreadable decision row → `STOP("bad-scope")`; no open decision → `STOP("no-decisions")`. (b) Experiments: import a landed result first; launch a run that was lost (it ended without a report) once more; abandon and file one lost twice in one run or past `EXP_TIMEOUT`; launch a `planned` one the gate allows, or file it — one run at a time. (c) No open decision has work the loop may do → idle work: land unprocessed `.raw/` material, refresh a stale answer, run a fusion pass, wait for a running experiment — else file the owner notices and `STOP("awaiting-owner")` (`"stuck"` if something was passed over). (d) Otherwise `/reharm:pushing` names `R`; owner-only rows are filed and passed over. A stagnation verdict first gets its remedy, once; if the next session still earns it, that decision is passed over. |
 | 04 | **ACT** | Perform **exactly one** action for `R`, auto-deciding every choice per the DECISION POLICY. A skill that would ask you never does inside a tick: the policy answers, or the item is filed for you. Sub-agents run in the foreground, so the tick ends when they are done; only an experiment runs in the background. An action that fails is retried by the next tick; when it fails again, that item is passed over. |
 | 05 | **RECORD** | Append one JSONL line to the ledger. This is the loop's **only** state. |
-| 06 | **UNLOCK** | Remove `<ledger>.lock`. |
+| 06 | **UNLOCK** | Remove `<ledger>.lock`, if it is still this session's. |
 | 07 | **NEXT ↺** | Dynamic mode: the next tick is already scheduled, so the turn just ends. Two cases replace that wakeup: a wait for an experiment (1800 s, because the finished run wakes the session itself), and `ScheduleWakeup(stop: true)` **to end**. Interval mode: do nothing to continue (the cron re-fires), or **CronDelete the loop's job to end**. A stop closes with a report: why, each question's verdict, and what waits for you. |
 
 ---
@@ -161,7 +161,7 @@ Autonomy without an undo button is reckless; the contract bakes these in:
 
 - **It cannot invent its own goal.** Every tick reads the scope's declared decisions and steers by one of them; with none open it stops cleanly (`STOP("no-decisions")`) instead of picking a target. The loop may settle nothing and declare nothing — a loop that writes its own goals optimizes whatever it happens to find, and that is precisely the failure an unattended run cannot notice. It may draft a day-one answer (`voicing` question mode), but reframes and candidate questions it finds are filed for you, never applied.
 - **Owner rulings stay yours.** Settling an answerable answer, ruling on a crux that turns on your values, priorities or risk appetite, a run the loop cannot make (the gate is closed, only you can run it, or it came back blocked, timed out or was lost twice in one run), escalating, adopting a reframe — each is filed once in `questions/` under a fixed name and skipped, never done. The rest of the scope keeps moving; when nothing else is left the loop stops (`STOP("awaiting-owner")`) and lists them. Rule on them with `/reharm:critique`, then `/loop` picks up from there with a fresh iteration count.
-- **It cannot spin, and one stuck item does not end the run.** A stagnation verdict gets its remedy once (re-exploring the question, re-aiming, or a wider scan); a failed action gets one retry. What still does not move is passed over for the rest of the run, recorded in the ledger (`passed`) and named in the closing report, while the loop goes on with everything else, that question's measurements included. When nothing else is left it stops (`STOP("stuck")`); your next `/loop` tries those items again.
+- **It cannot spin, and one stuck item does not end the run.** A stagnation verdict gets its remedy once (re-exploring the question, re-aiming, or a wider scan); a failed action, or one its tick died on, gets one retry. What still does not move is passed over for the rest of the run, recorded in the ledger (`passed`) and named in the closing report, while the loop goes on with everything else, that question's measurements included. When nothing else is left, or a tick dies twice in a row before it has even chosen its action, it stops (`STOP("stuck")`); your next `/loop` tries those items again.
 - **Pruning is conservative when unattended.** The loop auto-prunes only the unambiguous case (every decision a claim serves is `settled`, or a design decision collapsed its branch). It never auto-prunes an *unassigned* claim (a missing `serves:` is usually a binding gap), a *stale* one (bound to a superseded decision), or a *crux-less* one (no open crux cites it) — cutting those would hide work rather than shed it. They are filed in `questions/` for a human, and both counts land in the ledger (`pruned`, `needs_binding`).
 - **Per-scope lock** — `<ledger>.lock` (the tick's start time and session ID) allows only one loop per scope; another session's concurrent firing exits with `STOP("overlap")`. Every stop unlocks before ending. A lock this session left behind is a tick that died, and is taken over at once; another session's is after ~1 h — so one crashed tick can't deadlock the scope.
 - **External ledger** — the ledger lives **outside** the scope at `<project>/.reharm-loop/`. `EVOLUTION.md` §8 forbids in-scope state files, and keeping it out also means `wiki-lint` never flags it as an orphan.
@@ -232,8 +232,12 @@ mode a running experiment is simply re-checked on the next tick.) One experiment
 that ended without a report, for instance because the session was closed, is launched once more; the worker
 picks up what is still going or already done, so closing the session does not cost you a long run. One lost
 twice in one run, past `EXP_TIMEOUT` or back with a *blocked* report sets the node `abandoned` and is filed for you as
-`run-<ID>-<C#>` with what it needs. The loop goes on with the rest, and registers
-that run afresh only once you have answered the notice (`/reharm:critique`).
+`run-<ID>-<C#>` with what it needs; if it is still going it is stopped first, with every process it started. The loop
+goes on with the rest, and registers that run afresh only once you have answered the notice (`/reharm:critique`).
+
+**A run you started by hand** is left alone and imported like any other when its report lands. Give its node the line
+`Launched <date> by the owner`: a `running` node without one is filed for you once, asking whether it is still going,
+since the loop launches nothing else meanwhile.
 
 ---
 
@@ -277,8 +281,7 @@ plugin never installs or touches it — the override stays opt-in), and it is a 
 of this template. Installing or upgrading the plugin does not update it. After an upgrade, re-run
 `/reharm:loop-setup`: it shows your existing CONFIG, keeps it on confirmation, and rewrites the rest
 of the file from the new template. The ledger is not part of the file, so the refreshed loop resumes
-exactly where the old one stopped — and your scope needs **no migration** for template changes
-(nodes, ledger format, lock, and lint rules are untouched).
+exactly where the old one stopped — and your scope needs **no migration** for template changes.
 
 The manual equivalent, step by step:
 
@@ -292,6 +295,7 @@ cp templates/loop.md  /path/to/your-project/.claude/loop.md
 SCOPE:           /abs/path/to/scope         # must contain .raw/ + wiki/
 MAX_ITERS:       30                          # per run: N | inf
 RUN_EXPERIMENTS: no                          # yes runs real code, gated above
+EXP_TIMEOUT:     none                        # e.g. 8h; none = a run that hangs is waited for without limit
 SIBLING_SCOPE:   none                        # donor scope for modal-interchange
 STOP_ON:         reseed, change-strategy
 LEDGER:          /abs/your-project/.reharm-loop/scope.jsonl   # OUTSIDE the scope
