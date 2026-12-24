@@ -25,7 +25,7 @@
      · A decision is something you DO, not something the wiki records. "The claim reaches hardened"
        is bookkeeping, not a decision.
      · Statuses are `open`, `settled`, and `superseded`. Anything else reads as open, so a typo can
-       never retire a decision by accident. The same holds for the row's shape: extra columns are
+       never retire a decision by accident, and is reported. The same holds for the row's shape: extra columns are
        ignored, only the status cell's FIRST WORD is read (`open (2026-07 재확인)` is fine), and a row
        the linter still cannot read is reported (`unparsed_decision_rows`) rather than dropped — a
        dropped row would retire its decision and put every claim serving it on the prune queue.
