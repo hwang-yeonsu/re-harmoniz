@@ -54,8 +54,10 @@ signals are warnings that never break `clean`.
   frames a question (context, approach, what "reasonable" means, stakes), proposes reframes (wider /
   narrower / inverted — filed for the owner, never applied), scans the landscape with isolated
   researchers (state of practice, alternatives, reference class, neighbouring fields), lists options
-  and 3–6 cruxes, and writes the day-one answer. Topic mode proposes candidate questions; the owner
-  picks which become decision rows.
+  and 3–6 cruxes, and writes the day-one answer. It starts from what the scope already holds: sources,
+  the claims that serve the question (a 1.x scope's verified knowledge), and, when the question replaces
+  a superseded one, that question's answer, whose readings, owner rulings, options and citations carry
+  over. Topic mode proposes candidate questions; the owner picks which become decision rows.
 - **Adjacent fusion** (§16): an `adjacent` angle in every scan and dig, a `transfer` red-team lens,
   and a modal-interchange adjacent mode. The rule: the **form** transfers (a mechanism, structure,
   failure mode, procedure), the magnitude does not — every adjacent row records *what transfers* and
@@ -82,11 +84,13 @@ signals are warnings that never break `clean`.
 - **`wiki-lint.py` living-answer signals** (warnings): `open_decision_without_answer` (an open
   decision no answer's `question:` names), `answer_missing_cruxes` (an answer to an open decision
   with no `## Cruxes` heading outside code fences) and `duplicate_answer` (two pages answering one
-  open decision); a trailing YAML comment on `question:` is ignored. A decision row still holding the
-  template's `<…>` placeholder stays declared but is reported under `unparsed_decision_rows`, and
+  open decision). A trailing YAML comment, as every §2 example carries, is no longer read as part of a
+  frontmatter value, by either script. A decision row still holding the template's `<…>` placeholder, or
+  whose status is none of `open` / `settled` / `superseded` (`**settled**`, `done`), still counts as open
+  but is now reported under `unparsed_decision_rows`, and
   `no_decisions_declared` now fires once sources or answers exist, not only claims — a 2.0 scope may
   have no claims at all. `duplicate_answer`'s hint says how to fold: each folded page becomes a
-  pointer whose `question:` links the survivor, so it answers nothing. Covered by 19 new tests.
+  pointer whose `question:` links the survivor, so it answers nothing. Covered by 26 new tests.
 - **§7 schema v4** answer counters — `cruxes_retired`, `verdict_changed`, `answer_generation_gained`
   — plus `sources_landed` / `adjacent_sources`, and change-strategy **case 4** (*the answer is being
   polished, not advanced*: no crux retired and no verdict moved in three sessions), which routes to
@@ -105,12 +109,14 @@ signals are warnings that never break `clean`.
 - **The loop runs step after step** and stops only for what is the owner's to decide. In dynamic mode
   a tick's first call schedules the next one, which can only start once the tick is over: ticks follow
   each other without a pause (it used to be 20–30 minutes), and a tick that dies on an error is followed
-  too. The lock carries the session ID, so the next tick takes over at once; a loop you interrupt stays
-  stopped (while an experiment is running, tell it to stop instead: the run's end wakes the session). A
-  finished experiment wakes the loop by itself, so waiting for one no longer polls. The idle-time fusion
-  pass is reachable (`awaiting-owner` used to end the run before it), and skips an answer that is ready
-  to settle and a sibling scope with nothing to cite. A stop reports each question's verdict and what
-  waits for the owner, and `/loop` picks up from there after `/reharm:critique`.
+  too. The lock carries the session ID and the action under way, so the next tick takes over at once and
+  puts the death on record: it counts against `MAX_ITERS`, and the same action dying twice is passed over,
+  so a crash that repeats cannot run up cost without end. A session removes only its own lock. A loop you
+  interrupt stays stopped (while an experiment is running, tell it to stop instead: the run's end wakes
+  the session). A finished experiment wakes the loop by itself, so waiting for one no longer polls. The
+  idle-time fusion pass is reachable (`awaiting-owner` used to end the run before it), and skips an answer
+  that is ready to settle and a sibling scope with nothing to cite. A stop reports each question's verdict
+  and what waits for the owner, and `/loop` picks up from there after `/reharm:critique`.
 - **One stuck item no longer ends a run.** An action gets one retry and a stagnation verdict one remedy;
   what still does not move is passed over for the rest of the run (ledger field `passed`), and the loop
   goes on with everything else, a stalled question's measurements included, before it stops with
@@ -120,7 +126,8 @@ signals are warnings that never break `clean`.
   `reharm:critique` (supplied · will run it · will watch it in the rollout · dropped), after which the
   loop registers an abandoned run afresh; `runner: owner` on a pre-registration only the owner can run,
   so no worker is sent to imitate a production rollout; and a launch line in the node, so a run that
-  was lost is told from one started by hand. A pass/fail limit only the owner can set gets a
+  was lost is told from one started by hand (a `running` node without that line is asked about once,
+  since it holds up every other run). A pass/fail limit only the owner can set gets a
   provisional value and is filed as a `ruling`; the loop never turns a verdict on it, and the ruled value
   replaces it.
 - **`tests/test_loop_template.py`** — Claude Code cuts `loop.md` at 25,000 bytes; the test keeps the
@@ -147,7 +154,12 @@ signals are warnings that never break `clean`.
   generation); with no answer yet it recommends voicing.
 - **`reharm:critique`** becomes owner rulings: settle an answerable question, rule on cruxes that
   turn on values or risk appetite, adopt or reject reframes, clear `**Unresolved:**` lines, and
-  prune or re-bind claims — with the new prune reason *no open crux rests on it*.
+  prune or re-bind claims — with the new prune reason *no open crux rests on it*. Its log line records how
+  many prune candidates the owner chose to keep, and `reharm:pushing` does not raise the same ones again.
+- **The §7 stagnation window is the last three sessions on the same question**, not in the scope: a
+  question that stalled no longer gets the next one judged stagnant after its first session, and
+  `reharm:pushing` and `reharm:voicing` read the verdict per question, so a session on another question
+  no longer hides it.
 - **§7 change-strategy case 3** also requires no crux retired and no verdict moved: sessions no
   longer settle decisions (the owner does), so a crux ledger passing its full-depth check would
   otherwise trip it while the answer advances. It is evaluated only when all three rows carry the
@@ -156,7 +168,8 @@ signals are warnings that never break `clean`.
   topic mode; no answer or no crux table → voicing) and routes each crux to the one probe that can
   move it (dig, pilot/experiment, owner ruling, escalation). Those rows key on the top open crux that
   is not already waiting on its run, so a lower-ranked pilot never pre-empts the dig and a
-  pre-registered one never blocks the table. No move is recommended twice on the same trigger: the
+  pre-registered one never blocks the table; nor does one already escalated, or one whose result arrived
+  through another question's run. No move is recommended twice on the same trigger: the
   stagnation rows fire once per eval, the fusion pass once per revision. Row 6 also routes a landed
   field result to an import-only session and skips an eval that names no failed check; row 4 skips
   dot-prefixed tool state and sources root already failed to land.
@@ -186,10 +199,13 @@ signals are warnings that never break `clean`.
   until its red team has run, so one cut short never looks like one that survived.
 - **`templates/runner-worker.md`** starts a long run detached and waits for it: Claude Code kills a
   background command after 30 minutes by default, and a worker that returns early reads as a lost run.
-  A worker sent after a lost run picks up what the first one left, finished or still going.
+  A worker sent after a lost run picks up what the first one left, finished or still going. The run gets a
+  process group of its own, so a run the loop gives up on (`EXP_TIMEOUT`) is stopped whole: stopping only
+  the recorded process left the actual work running.
 - **`reharm:loop-setup`** does not ask again for values given in the command, asks for a missing
-  code-workspace path while you are still there, and warns that a permission prompt stops an
-  unattended loop.
+  code-workspace path while you are still there, warns that a permission prompt stops an unattended loop,
+  and always fills `EXP_TIMEOUT` (left as a placeholder, it sent every later run through the full
+  interview again).
 - **Templates and docs**: the scope `CLAUDE.md` template (question-shaped decision rows, the red team
   in the verification summary), the E#### report (`## Question & Crux`, `## Answer revision`,
   `## Red team`) and index (a Questions table first) templates, the loop template and both guides,
@@ -223,6 +239,14 @@ signals are warnings that never break `clean`.
   path detects the older body and keeps your CONFIG values. A 1.x body predates voicing and the
   owner-only rules: the 2.0 skills refuse owner-only verdicts under delegated authority, but the old
   body cannot route around them.
+- An experiment a 1.x loop left at `status: running` has no `Launched` line, so the new loop cannot tell
+  whether it still runs: it asks you once (`run-<ID>-<C#>`) and launches nothing else until you answer. To
+  settle it beforehand, set the node back to `planned` if the run is dead, or add
+  `Launched <date> by the owner` under its `## Handoff` if it is still going.
+- A decision row whose status cell opens with anything but `open`, `settled` or `superseded` (`**open**`,
+  `TBD`, `진행 중`) still counts as open, but it is no longer passed over in silence: `reharm:pushing`, the
+  loop wizard and the loop ask for the cell to be fixed before they go on. `wiki-lint.py` lists such rows
+  under `unparsed_decision_rows`.
 
 ## [1.0.0] — 2026-08-04
 
