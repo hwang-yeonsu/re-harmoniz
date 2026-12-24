@@ -188,6 +188,7 @@ But you rarely walk it front to back. New material re-enters at `root` at any ti
 
 ## See also
 
-- [`README.md`](../README.md) — what re:Harmoniz is and why.
+- [`README.md`](../README.md) — what re:Harmoniz is, and how to start.
+- [`WALKTHROUGH.md`](WALKTHROUGH.md) — one question through all eight skills, step by step.
 - [`EVOLUTION.md`](../EVOLUTION.md) — the full protocol, one file.
 - [`templates/loop.guide.md`](../templates/loop.guide.md) — the opt-in autonomous loop that drives these skills unattended.

@@ -4,249 +4,83 @@ All notable changes to the `reharm` plugin are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.0.0] — 2026-12-23
+## [2.0.0] — 2026-12-24
 
-**The protocol answered the wrong question well.** 1.0.0 aimed research at decisions but kept the
-*claim* as the unit of evolution, so a practical question — *"under context A, is approach B a
-reasonable way to get G?"* — was still decomposed into atomic propositions, each graded for truth.
-Three things followed in real use. Refuters graded drafting quality, so nearly every mutation was
-refuted and the only way through was to shrink a claim until it was too small to act on. The answer
-waited on the claims, and its confidence was pinned to the weakest one, so the most useful page in a
-scope — usually a how-to answer — was always rated the least trusted. And nothing explored the
-question before research dug into it, so a wrong frame was found late and fixed by hand: owners
-re-aiming a scope after the claim graph had grown around the wrong question. Neighbouring research
-entered only through a second reharm scope, which most users never have.
+Every practical question now gets **one living answer on day one**, and each session improves that
+answer. 1.x split a question into small claims and tested whether each was true, so a scope could
+learn a lot and still not answer the question.
 
-2.0 inverts the order: **the answer comes first, and research exists to improve it.** Each open
-question gets one living answer — a provisional verdict on day one, its options, and the few cruxes
-that would flip it. Every session digs the crux worth the most, revises the answer, and red-teams the
-revision the way practice would. Each piece is borrowed from fields that already work this way:
-recommendation strength kept apart from evidence certainty (GRADE evidence-to-decision frameworks),
-targets chosen by value of information, transfer conditions for borrowed evidence (realist
-evaluation's context–mechanism–outcome), the outside view before the inside story (reference-class
-forecasting), and the premortem as a red-team lens.
+### Upgrading from 1.x
 
-This is 2.0.0 because the unit of evolution changes and the §7 evaluator (schema v4) grades a session
-differently. Every change is additive: pre-2.0 scopes, claims, deliverables and evals stay valid —
-lint-clean, no migration — and each is converted only when a skill next touches it; the new lint
-signals are warnings that never break `clean`.
+Do these three things. Your existing scopes, claims, answers and session records stay valid.
+
+1. **Update, then restart Claude Code.** Run both commands: the first fetches the new version list,
+   and without it the second says you are already up to date.
+   ```bash
+   claude plugin marketplace update re-harmoniz
+   claude plugin update reharm@re-harmoniz
+   ```
+2. **Give every open question its answer.** Run `/reharm:voicing D1`, then `D2`, and so on. It writes a
+   first answer, or converts your 1.x answer page in place. If a scope has no question yet,
+   `/reharm:voicing <topic>` proposes some and you pick.
+3. **If you use the autonomous loop, start it with `/reharm:loop-setup` next time**, not with `/loop`. It
+   replaces the 1.x `.claude/loop.md`, which does not know the new rules, keeps your settings, and starts
+   the loop.
+
+Two rare cases to check:
+
+- **A 1.x loop left an experiment at `status: running`.** The new loop cannot tell whether it is still
+  going, so it asks you once and starts no other experiment until you answer. To settle it now, set it
+  back to `planned` if the run is dead, or add `Launched <date> by the owner` under its `## Handoff` if
+  it is still going.
+- **A decision's status cell starts with anything but `open`, `settled` or `superseded`**, such as
+  `**open**` or `TBD`. It still counts as open, but the loop will not start until you fix the cell.
+
+After the upgrade `wiki-lint.py` may list many old claims under `unassigned_claims`. That is expected.
+They stay as they are until you decide about them in `/reharm:critique`.
 
 ### Added
 
-- **The living answer** (§14): one page per question in `wiki/deliverables/` (`type: deliverable`,
-  identity = `question:`), body contract `**Bottom line:**` · `**Confidence:**` · `## Frame` ·
-  `## Options` · `## Cruxes` · `## Adjacent evidence` · `## Answer` · `## Conditions & risks` ·
-  `## Next probes`. Optional `generation` / `confidence` / `last_challenged`. **Confidence means
-  recommendation strength**, capped by the weakest open crux that could still flip the verdict; a crux
-  stops capping it when it is resolved *or* when the verdict is restructured to be robust to it (a
-  staged pilot whose kill criterion observes the crux — counted only once it is pre-registered, so
-  the kill criterion is frozen — a hedge, a check run before acting). A crux is
-  `robust` only when the recommended action in that context is the same whichever way it resolves — a
-  condition nobody will check keeps it open — and only a red-teamed session or an owner ruling retires
-  one. `**Unresolved:**` lines mark what no red team has cleared (a fatal still standing, or a verdict
-  changed outside a session). Answers gain a generation only by surviving the red team; **answerable**
-  means it survived one, no open crux could flip the verdict, no `**Unresolved:**` line stands, and no
-  planned or running experiment would change the bottom line.
-  Each crux's `Next probe` opens with its kind (`dig` · `pilot` · `ruling` · `escalate`) and each
-  option carries a `Status`, so routing never has to interpret prose; `last_challenged` first appears
-  with a red-team pass.
-- **`reharm:voicing`** (§15, new skill + `/reharm:voicing`): direction exploration. Question mode
-  frames a question (context, approach, what "reasonable" means, stakes), proposes reframes (wider /
-  narrower / inverted — filed for the owner, never applied), scans the landscape with isolated
-  researchers (state of practice, alternatives, reference class, neighbouring fields), lists options
-  and 3–6 cruxes, and writes the day-one answer. It starts from what the scope already holds: sources,
-  the claims that serve the question (a 1.x scope's verified knowledge), and, when the question replaces
-  a superseded one, that question's answer, whose readings, owner rulings, options and citations carry
-  over. Topic mode proposes candidate questions; the owner picks which become decision rows.
-- **Adjacent fusion** (§16): an `adjacent` angle in every scan and dig, a `transfer` red-team lens,
-  and a modal-interchange adjacent mode. The rule: the **form** transfers (a mechanism, structure,
-  failure mode, procedure), the magnitude does not — every adjacent row records *what transfers* and
-  *transfers if*, and a magnitude the verdict needs becomes a crux to measure in context.
-- **The answer red team** (§5, `skills/reharmonization/redteam.md`): three isolated lenses —
-  `premortem`, `alternative`, `transfer` — each returning at most five objections graded by impact on
-  the action (`fatal` / `condition` / `note`). Objections become conditions, staged steps or cruxes;
-  the question is never shrunk to escape one — and an answer that narrowed it is itself a `fatal`.
-  Every fatal goes back to one isolated re-judge (none is cleared in-context); a fatal still standing
-  downgrades the verdict and leaves an `**Unresolved:**` line instead of grinding the session. When
-  nothing is left to dig but the answer has never survived a red team or carries an `**Unresolved:**`
-  line, a **red-team-only session** skips the dig and goes straight to the red team. Lenses read the
-  cited evidence — and the sources behind cited ledgers — by absolute path, not inline (a well-cited
-  answer ran to hundreds of KB per lens). A `condition` absorbed by changing the verdict itself takes
-  the same re-judge, whose own objections never change the verdict again (they become
-  `**Unresolved:**` lines); absorbing keeps the bottom line to three lines.
-- **The shared researcher worker** (`skills/reharmonization/researcher.md`), with three bounded §6
-  modes — `scan` (voicing), `dig` (four angles: direct · practice · adjacent · counter), `fuse`
-  (neighbouring fields). It lands sources with their context and `## Implications`, returns a digest,
-  and never issues verdicts. Sources are named from their URL after a check for the URL already
-  landed, so parallel angles never land one twice; a WebFetch capture is marked as a digest, not verbatim; failed fetches come back under
-  `gaps` and are listed in the report. With `Web search: disabled` no researcher is spawned — scan,
-  dig and fuse re-read only what the scope holds.
-- **`wiki-lint.py` living-answer signals** (warnings): `open_decision_without_answer` (an open
-  decision no answer's `question:` names), `answer_missing_cruxes` (an answer to an open decision
-  with no `## Cruxes` heading outside code fences) and `duplicate_answer` (two pages answering one
-  open decision). A trailing YAML comment, as every §2 example carries, is no longer read as part of a
-  frontmatter value, by either script. A decision row still holding the template's `<…>` placeholder, or
-  whose status is none of `open` / `settled` / `superseded` (`**settled**`, `done`), still counts as open
-  but is now reported under `unparsed_decision_rows`, and
-  `no_decisions_declared` now fires once sources or answers exist, not only claims — a 2.0 scope may
-  have no claims at all. `duplicate_answer`'s hint says how to fold: each folded page becomes a
-  pointer whose `question:` links the survivor, so it answers nothing. Covered by 26 new tests.
-- **§7 schema v4** answer counters — `cruxes_retired`, `verdict_changed`, `answer_generation_gained`
-  — plus `sources_landed` / `adjacent_sources`, and change-strategy **case 4** (*the answer is being
-  polished, not advanced*: no crux retired and no verdict moved in three sessions), which routes to
-  re-exploration (`reharm:voicing`) rather than another dig; when it fires together with another
-  case, case 4 is the one reported.
-- **Autonomous loop**: voicing runs automatically in question mode only; owner-only work (settling,
-  values cruxes, manual runs, escalations, reframes, the claims it may not prune) is filed once in
-  `questions/` under a fixed name and passed over instead of re-fired every tick (critique closes
-  each notice once it acts on it, and notices never count as aged or stuck questions); the active
-  decision is picked only among decisions with work the loop may do, and `STOP("awaiting-owner")`
-  ends a run when none is left — after landing unprocessed `.raw/` material and filing every owner
-  notice. JUDGE imports a landed result first (even for a run started by hand), launches a `planned`
-  experiment the gate allows only while its crux is open, and stops with `bad-scope` on an unreadable
-  decision row; when pushing offers nothing the loop may take, the loop does the active decision's
-  remaining work directly instead of stopping. No skill asks the owner inside a tick.
-- **The loop runs step after step** and stops only for what is the owner's to decide. In dynamic mode
-  a tick's first call schedules the next one, which can only start once the tick is over: ticks follow
-  each other without a pause (it used to be 20–30 minutes), and a tick that dies on an error is followed
-  too. The lock carries the session ID and the action under way, so the next tick takes over at once and
-  puts the death on record: it counts against `MAX_ITERS`, and the same action dying twice is passed over,
-  so a crash that repeats cannot run up cost without end. A session removes only its own lock. A loop you
-  interrupt stays stopped (while an experiment is running, tell it to stop instead: the run's end wakes
-  the session). A finished experiment wakes the loop by itself, so waiting for one no longer polls. The
-  idle-time fusion pass is reachable (`awaiting-owner` used to end the run before it), and skips an answer
-  that is ready to settle and a sibling scope with nothing to cite. A stop reports each question's verdict
-  and what waits for the owner, and `/loop` picks up from there after `/reharm:critique`.
-- **One stuck item no longer ends a run.** An action gets one retry and a stagnation verdict one remedy;
-  what still does not move is passed over for the rest of the run (ledger field `passed`), and the loop
-  goes on with everything else, a stalled question's measurements included, before it stops with
-  `stuck`. Your own `/loop` marks the start of a run in the ledger, so a restart gets a fresh count and
-  tries those items again.
-- **Runs the loop cannot finish are handed over in a form it can pick up again**: a `run-` verdict in
-  `reharm:critique` (supplied · will run it · will watch it in the rollout · dropped), after which the
-  loop registers an abandoned run afresh; `runner: owner` on a pre-registration only the owner can run,
-  so no worker is sent to imitate a production rollout; and a launch line in the node, so a run that
-  was lost is told from one started by hand (a `running` node without that line is asked about once,
-  since it holds up every other run). A pass/fail limit only the owner can set gets a
-  provisional value and is filed as a `ruling`; the loop never turns a verdict on it, and the ruled value
-  replaces it.
-- **`tests/test_loop_template.py`** — Claude Code cuts `loop.md` at 25,000 bytes; the test keeps the
-  template below that, since the steps that unlock and end the loop sit at its end.
+- **`/reharm:voicing`** explores a question before research digs into it: it frames the question, scans
+  the field and its neighbours, and writes the day-one answer. Given only a topic, it proposes 3–7
+  questions. (§15)
+- **The living answer**: one page per question in `wiki/deliverables/`, with a bottom line, a confidence,
+  the options, and the **cruxes**, the few uncertainties that would flip the verdict. Confidence now says
+  how sound it is to act on the answer. (§14)
+- **A red team** attacks the answer whenever a session revises it. Three isolated reviewers ask how acting
+  on it would fail, whether the strongest alternative wins, and whether the evidence fits your situation.
+  (§5)
+- **Neighbouring fields** are part of every research step. What is borrowed is recorded with the
+  conditions under which it carries over. (§16)
+- **New lint warnings** for an open question with no answer, an answer with no cruxes, and two answers to
+  one question. A status cell the linter cannot read is now reported too.
 
 ### Changed
 
-- **Claims are crux evidence ledgers** (§2): minted only when a crux needs a page of its own —
-  conflicting sources to adjudicate, a field result to import, a reading several questions lean on.
-  The maturity ladder, the independence gate and the three refuters still govern them; the refuters
-  run only where a crux reading rests on one contested factual claim.
-- **Claim refuters judge the claim as used** (§5, `refuter.md`): a new `use:` input quotes the crux
-  reading or verdict that relies on it, and a materiality rule sends a flaw that would not change that
-  use to `notes` instead of a refutation.
-- **`reharm:reharmonization`**: one question, one crux per session, picked by value of information
-  (impact × uncertainty × reach); Phase C digs it with four isolated researchers and revises the
-  answer; Phase D red-teams the answer; claim refuters run only where a crux needs them.
-- **`reharm:root`** no longer mints claims or stages drafts: one source → one `sources/` page with
-  its context, `## key_claims` and `## Implications` per open question. A bare topic routes to
-  voicing. Every source page records the `.raw/` file it came from in `raw:`, so landed material is
-  told apart from unlanded without matching stems, and a source never reuses a stem taken elsewhere
-  in `wiki/` (a result named like its experiment node becomes `<stem>-result`).
-- **`reharm:ensemble`** refreshes the living answer from what the wiki holds (no research, no
-  generation); with no answer yet it recommends voicing.
-- **`reharm:critique`** becomes owner rulings: settle an answerable question, rule on cruxes that
-  turn on values or risk appetite, adopt or reject reframes, clear `**Unresolved:**` lines, and
-  prune or re-bind claims — with the new prune reason *no open crux rests on it*. Its log line records how
-  many prune candidates the owner chose to keep, and `reharm:pushing` does not raise the same ones again.
-- **The §7 stagnation window is the last three sessions on the same question**, not in the scope: a
-  question that stalled no longer gets the next one judged stagnant after its first session, and
-  `reharm:pushing` and `reharm:voicing` read the verdict per question, so a session on another question
-  no longer hides it.
-- **§7 change-strategy case 3** also requires no crux retired and no verdict moved: sessions no
-  longer settle decisions (the owner does), so a crux ledger passing its full-depth check would
-  otherwise trip it while the answer advances. It is evaluated only when all three rows carry the
-  answer counters, so a mixed pre-2.0/2.0 trail cannot trip it.
-- **`reharm:pushing`**: a 17-row cascade that frames before it researches (no questions → voicing
-  topic mode; no answer or no crux table → voicing) and routes each crux to the one probe that can
-  move it (dig, pilot/experiment, owner ruling, escalation). Those rows key on the top open crux that
-  is not already waiting on its run, so a lower-ranked pilot never pre-empts the dig and a
-  pre-registered one never blocks the table; nor does one already escalated, or one whose result arrived
-  through another question's run. No move is recommended twice on the same trigger: the
-  stagnation rows fire once per eval, the fusion pass once per revision. Row 6 also routes a landed
-  field result to an import-only session and skips an eval that names no failed check; row 4 skips
-  dot-prefixed tool state and sources root already failed to land.
-- **Staleness is exact** (§14): every revision links each source it read whose implications name
-  the question — inline, or on an `Also read:` line — so stale means a source naming the question
-  that the answer does not link, or an owner ruling whose crux row critique marked
-  `not folded in yet`. One refresh clears both; no date arithmetic decides it (dates cannot tell two
-  events of one day apart). Phase E stores the final lint, run after the eval exists, as
-  `wiki/meta/lint/E####.json`.
-- **`reharm:modal-interchange`**: adjacent mode added; cross-scope mashups also land in the
-  requesting answer as an `## Adjacent evidence` row. Every outcome — including none found — logs a
-  line naming the answer, which is how pushing recommends the pass once per revision.
-- **`reharm:experiment-design`**: targets cruxes only a measurement or a pilot can retire; for a pilot
-  the CONFIRM/REFUTE rows are the adopt and kill criteria. It asks once for a missing workspace path —
-  never when run unattended — and the handoff says to flip the node to `running` at launch.
-- **Loop CONFIG meanings**: `MAX_ITERS` counts one run, not the ledger's lifetime — starting `/loop`
-  again starts a new count (the wizard now recommends 30), and ticks spent waiting for a run do not
-  count. `STOP_ON` makes the loop leave a decision alone, not stop, once the verdict's remedy
-  (re-exploring, re-aiming, a wider scan) has run and the next session still earns it.
-- **A run that comes back blocked or times out** is filed for the owner (`run-<ID>-<C#>`) and the loop
-  goes on with the rest; one that was lost (it ended without a report, say because the session was
-  closed) is launched once more first; `reharm:pushing` lists its crux as waiting
-  instead of recommending the same design again.
-- **No crux is left without a route, and no session's work passes for more than it is**: a crux row with
-  a missing or unknown probe kind reads as `dig`; `reharm:ensemble` hands a `pilot` or `escalate` crux
-  whose evidence has landed to the next session; a session's revision carries an `**Unresolved:**` line
-  until its red team has run, so one cut short never looks like one that survived.
-- **`templates/runner-worker.md`** starts a long run detached and waits for it: Claude Code kills a
-  background command after 30 minutes by default, and a worker that returns early reads as a lost run.
-  A worker sent after a lost run picks up what the first one left, finished or still going. The run gets a
-  process group of its own, so a run the loop gives up on (`EXP_TIMEOUT`) is stopped whole: stopping only
-  the recorded process left the actual work running.
-- **`reharm:loop-setup`** does not ask again for values given in the command, asks for a missing
-  code-workspace path while you are still there, warns that a permission prompt stops an unattended loop,
-  and always fills `EXP_TIMEOUT` (left as a placeholder, it sent every later run through the full
-  interview again).
-- **Templates and docs**: the scope `CLAUDE.md` template (question-shaped decision rows, the red team
-  in the verification summary), the E#### report (`## Question & Crux`, `## Answer revision`,
-  `## Red team`) and index (a Questions table first) templates, the loop template and both guides,
-  `loop-setup`, the command wrappers, README and SKILLS (EN/KO). The scope template gains a
-  `Content language:` toggle, its runner placeholder becomes a comment so it no longer reads as
-  configured.
+- **`/reharm:reharmonization`** works on one question and one crux per session.
+- **`/reharm:root`** no longer splits a source into claims. Each source gets one page that says what it
+  means for each open question.
+- **`/reharm:critique`** is now where you make the calls only you can make: settle a question, rule on a
+  crux, accept or reject a change to the question, cut what nothing rests on.
+- **`/reharm:ensemble`** refreshes an answer from what the wiki already holds, without new research.
+- **`/reharm:pushing`** sends each crux to the one step that can move it: research, a pilot, or you.
+- **`/reharm:experiment-design`** also designs pilots, with adopt and kill criteria fixed before the run.
+- **`/reharm:modal-interchange`** can borrow from a neighbouring field, not only from a second scope.
+- **The autonomous loop** runs step after step and stops only when what is left is yours. It skips an item
+  that stays stuck instead of ending the run, wakes up when an experiment finishes, and never asks you
+  anything in the middle of a step. `MAX_ITERS` now counts one run, not every run so far.
+- **Claims** are optional. A claim page is made only when a crux needs its own evidence record. (§2)
+- **Progress** is counted in cruxes resolved and verdicts changed. Three sessions on a question without
+  either mean it is time to explore again, not to dig further. (§7)
 
 ### Removed
 
-- `.reharm-draft/` staging and per-source claim drafting in `reharm:root` (claims are minted in
-  sessions, against a crux).
-- `MAX_TARGETS` from the loop CONFIG — an iteration digs exactly one crux.
-- The loop's `exec-blocked-needs-human` stop — see the blocked run above.
+- `.reharm-draft/` (claim drafts made while adding a source), and the loop setting `MAX_TARGETS`.
+- The loop's stop reason `exec-blocked-needs-human`: a run it cannot make is now filed for you, and the loop
+  goes on with the rest.
 
-### Upgrading
-
-- A scope with no open decision yet — one that predates the decision block — starts with
-  `/reharm:voicing` in topic mode: it proposes candidate questions from what the scope already holds,
-  and you pick the rows.
-- Run `/reharm:voicing D1` for each open decision (`wiki-lint.py` lists them under
-  `open_decision_without_answer`, or `answer_missing_cruxes` for a pre-2.0 deliverable already keyed
-  to the decision). It writes a day-one answer, or converts a pre-2.0 deliverable —
-  `## What would change this conclusion` becomes the crux table, `## Load-bearing seeds` the crux
-  readings, `## Open caveats` the conditions, except a caveat that could flip the verdict, which
-  becomes a crux — and runs its landscape scan either way. A pre-2.0 deliverable keyed to a
-  `questions/` page that asks the same question is found, re-keyed to the decision ID and converted
-  in place, and its question page flips to `answered`. Existing claims keep their state; those no
-  crux cites become prune candidates, reported and never auto-applied. Expect `unassigned_claims` to
-  list every pre-1.0 claim once the first decision row exists: none of them carries `serves:` yet.
-- **Refresh `.claude/loop.md` before the next unattended run** — re-run `/reharm:loop-setup`; its fast
-  path detects the older body and keeps your CONFIG values. A 1.x body predates voicing and the
-  owner-only rules: the 2.0 skills refuse owner-only verdicts under delegated authority, but the old
-  body cannot route around them.
-- An experiment a 1.x loop left at `status: running` has no `Launched` line, so the new loop cannot tell
-  whether it still runs: it asks you once (`run-<ID>-<C#>`) and launches nothing else until you answer. To
-  settle it beforehand, set the node back to `planned` if the run is dead, or add
-  `Launched <date> by the owner` under its `## Handoff` if it is still going.
-- A decision row whose status cell opens with anything but `open`, `settled` or `superseded` (`**open**`,
-  `TBD`, `진행 중`) still counts as open, but it is no longer passed over in silence: `reharm:pushing`, the
-  loop wizard and the loop ask for the cell to be fixed before they go on. `wiki-lint.py` lists such rows
-  under `unparsed_decision_rows`.
+Section numbers refer to [`EVOLUTION.md`](EVOLUTION.md), which holds the exact rules. The reasons and the
+test runs are in [PR #4](https://github.com/hwang-yeonsu/re-harmoniz/pull/4).
 
 ## [1.0.0] — 2026-08-04
 

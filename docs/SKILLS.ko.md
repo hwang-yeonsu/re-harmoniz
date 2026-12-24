@@ -187,6 +187,7 @@ root ───────▶ voicing ──────────▶ reharmon
 
 ## 함께 보기
 
-- [`README.ko.md`](../README.ko.md) — re:Harmoniz가 무엇이고 왜 만들어졌는지.
+- [`README.ko.md`](../README.ko.md) — re:Harmoniz가 무엇이고 어떻게 시작하는지.
+- [`WALKTHROUGH.ko.md`](WALKTHROUGH.ko.md) — 질문 하나가 스킬 여덟 개를 모두 거치는 과정, 단계별로.
 - [`EVOLUTION.md`](../EVOLUTION.md) — 프로토콜 전체가 담긴 단 하나의 파일.
 - [`templates/loop.guide.ko.md`](../templates/loop.guide.ko.md) — 이 스킬들을 무인으로 돌리는 opt-in 자율 루프.
