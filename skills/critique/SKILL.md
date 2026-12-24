@@ -5,7 +5,7 @@ description: "re:Harmoniz owner rulings — the calls only you can make: settle 
 
 # reharm:critique — Owner Rulings
 
-Collects what research cannot settle on its own and puts it in front of the owner as concrete choices: whether to act on an answer, how to read a crux that turns on values rather than facts, whether the question itself should change, and which branches stopped mattering. **Read `${CLAUDE_SKILL_DIR}/../../EVOLUTION.md` (the protocol, at the plugin root); §1 (the decision block and its lifecycle), §14 (the living answer: answerable, cruxes), §15 (reframes), §2, §3 (incl. `pruned`) govern what rulings may change.**
+Collects what research cannot settle on its own and puts it in front of the owner as concrete choices: whether to act on an answer, how to read a crux that turns on values rather than facts, whether the question itself should change, and which branches stopped mattering. **Read `${CLAUDE_SKILL_DIR}/../../EVOLUTION.md` (the protocol, at the plugin root) by section; §1 (the decision block and its lifecycle), §14 (the living answer: answerable, cruxes), §15 (reframes), §2, §3 (incl. `pruned`) govern what rulings may change.** The file is too long to print whole (a command's output is cut above 30,000 characters): find the headings with `grep -n '^##'`, then read each section you need in a call of its own.
 
 ## Procedure
 

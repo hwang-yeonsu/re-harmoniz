@@ -197,8 +197,8 @@ JUDGE finds what is left of its work.
                                   launch in the background and never wait for it:
                                   · a worker doc (.md, the default) → ONE background sub-agent told to "read
                                     <its absolute path> and follow it", with absolute paths inline: the node, the
-                                    code workspace, the sink SCOPE/.raw/experiments-results/, EVOLUTION.md. It
-                                    never touches the wiki and never judges;
+                                    code workspace, the sink SCOPE/.raw/experiments-results/. It never touches the
+                                    wiki and never judges;
                                   · a command → run it in the background, or submit it to its runner and add
                                     the job ID to that line.
                                   Never judge the result in this tick.

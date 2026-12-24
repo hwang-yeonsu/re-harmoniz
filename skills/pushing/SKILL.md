@@ -7,7 +7,7 @@ description: "re:Harmoniz next-step advisor — read-only. Reads a scope's quest
 
 The anticipation beat — like *pushing* a note ahead of the bar, this looks at where a scope stands **relative to the answers it owes** and calls the next move before you have to ask.
 
-**This is the only read-only skill: it inspects and recommends, never writes a file, never runs another skill.** That preserves the protocol's contract — nothing is auto-decided; you pick the targets and adjudicate (EVOLUTION.md §3, §4 Phase B). **Read `${CLAUDE_SKILL_DIR}/../../EVOLUTION.md`** for the state it reads: §1 (the question/decision block), §14 (the living answer, its crux table and confidence cap, answerable/stale), §15 (voicing), §7 (session evaluation + stagnation), §12/§13 (the experiment and deep-research bridges), §3 (claims: maturity, pruning, cadence).
+**This is the only read-only skill: it inspects and recommends, never writes a file, never runs another skill.** That preserves the protocol's contract — nothing is auto-decided; you pick the targets and adjudicate (EVOLUTION.md §3, §4 Phase B). **Read `${CLAUDE_SKILL_DIR}/../../EVOLUTION.md` by section** for the state it reads: §1 (the question/decision block), §14 (the living answer, its crux table and confidence cap, answerable/stale), §15 (voicing), §7 (session evaluation + stagnation), §12/§13 (the experiment and deep-research bridges), §3 (claims: maturity, pruning, cadence). The file is too long to print whole (a command's output is cut above 30,000 characters): find the headings with `grep -n '^##'`, then read each section you need in a call of its own.
 
 ## Procedure
 

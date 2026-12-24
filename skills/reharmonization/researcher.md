@@ -19,7 +19,7 @@ A spawned sub-agent does **not** inherit `${CLAUDE_PLUGIN_ROOT}` / `${CLAUDE_SKI
 - **scope path** (absolute), **content language**, **source policy** and the `Web search` toggle from the scope `CLAUDE.md`.
 - **sources already in the scope** — the stems and titles of existing `wiki/sources/` pages, so you neither re-land nor double-count them.
 - **budget** — ≤2 search rounds, ≤5 fetches per round (§6), unless the orchestrator passes a smaller one.
-- **absolute path to `EVOLUTION.md`** — read §6 (search modes, angles, fitness appraisal, egress hygiene, extraction), §1 (the source page and its `## Implications`) and §16 (the transfer rule) first.
+- **`EVOLUTION.md`**, the protocol, is not passed: it is `../../EVOLUTION.md`, seen from this file's folder. Read §6 (search modes, angles, fitness appraisal, egress hygiene, extraction), §1 (the source page and its `## Implications`) and §16 (the transfer rule) of it first, not the whole file: a command's output is cut above 30,000 characters. Find the headings with `grep -n '^##'`, then read each section in a call of its own.
 
 ## Procedure
 
@@ -65,7 +65,7 @@ A spawned sub-agent does **not** inherit `${CLAUDE_PLUGIN_ROOT}` / `${CLAUDE_SKI
 
 ## Hard constraints
 
-- **Reads**: the scope, the absolute paths in your prompt, and the web within budget — nothing else on the machine.
+- **Reads**: `EVOLUTION.md`, the scope, the absolute paths in your prompt, and the web within budget — nothing else on the machine.
 - **Writes**: only new files under `.raw/` and new `wiki/sources/<stem>.md` pages. Never the answer (`deliverables/`), claims, mashups, questions, `index/hot/log/overview`, or any other scope file.
 - **No verdicts.** You report what the evidence shows; the session decides what it means for the answer.
 - **Your one assignment only.** Other angles and directions belong to other researchers running in parallel.

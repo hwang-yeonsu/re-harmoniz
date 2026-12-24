@@ -8,8 +8,8 @@ Namespaced slash entry point. Dispatches to the bundled `critique` skill so that
 
 ## Dispatch
 
-1. Read the full skill instructions from the active plugin install: `${CLAUDE_PLUGIN_ROOT}/skills/critique/SKILL.md`.
-2. Follow that SKILL.md exactly. Wherever it references `${CLAUDE_SKILL_DIR}`, treat it as `${CLAUDE_PLUGIN_ROOT}/skills/critique` (so the protocol is at `${CLAUDE_PLUGIN_ROOT}/EVOLUTION.md`).
+1. Read the full skill instructions from the active plugin install, in a call of their own: `${CLAUDE_PLUGIN_ROOT}/skills/critique/SKILL.md`. Printed together with other files, they come back cut.
+2. Follow that SKILL.md exactly. Wherever it references `${CLAUDE_SKILL_DIR}`, treat it as `${CLAUDE_PLUGIN_ROOT}/skills/critique` (so the protocol is at `${CLAUDE_PLUGIN_ROOT}/EVOLUTION.md`). Of the protocol, read only the sections that SKILL.md names.
 3. Treat the user's arguments as:
 
 ```text

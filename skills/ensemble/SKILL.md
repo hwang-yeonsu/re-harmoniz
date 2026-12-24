@@ -7,7 +7,7 @@ description: "re:Harmoniz answer refresh — fold everything the wiki already ho
 
 The ensemble plays what the band already knows. A `reharm:reharmonization` session digs a crux and red-teams the result; this skill does the cheaper, everyday part: it takes everything the wiki **already holds** — sources the answer has not absorbed yet, crux ledgers that moved, owner rulings — and folds it into the question's **living answer** so the page you act on is current. It does no new research and gains no generation.
 
-**Read `${CLAUDE_SKILL_DIR}/../../EVOLUTION.md` (the protocol, at the plugin root) and follow it.** Key sections: §14 (the living answer — body contract, confidence cap, lifecycle), §2 (the answer node's keys), §11.2 (the index Questions table), §8 (git owns versions).
+**Read `${CLAUDE_SKILL_DIR}/../../EVOLUTION.md` (the protocol, at the plugin root) by section, and follow it.** The file is too long to print whole (a command's output is cut above 30,000 characters): find the headings with `grep -n '^##'`, then read each section you need in a call of its own. Key sections: §14 (the living answer — body contract, confidence cap, lifecycle), §2 (the answer node's keys), §11.2 (the index Questions table), §8 (git owns versions).
 
 ## Procedure
 

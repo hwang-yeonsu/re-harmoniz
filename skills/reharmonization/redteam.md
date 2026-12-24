@@ -10,7 +10,7 @@ A spawned sub-agent does **not** inherit `${CLAUDE_PLUGIN_ROOT}` / `${CLAUDE_SKI
 - **the answer page, verbatim** — frontmatter + body, post-revision. This is what you judge.
 - **the evidence it cites** — absolute paths to the `wiki/sources/` pages and ledger claims the answer links, and to the `sources/` pages those ledgers cite. Read the ones your lens needs; inlining them all would run to hundreds of KB.
 - **the question** — its decision row, plus the scope's purpose paragraph.
-- **absolute path to `EVOLUTION.md`** — read §5 (the red team) and §14 (the answer's contract, the confidence cap) first.
+- **`EVOLUTION.md`**, the protocol, is not passed: it is `../../EVOLUTION.md`, seen from this file's folder. Read §5 (the red team) and §14 (the answer's contract, the confidence cap) of it first, not the whole file: a command's output is cut above 30,000 characters. Find the headings with `grep -n '^##'`, then read each section in a call of its own.
 
 **Deliberately withheld:** the session narrative and the other lenses' results. If you find yourself wanting them, that is the anchor this isolation removes.
 
@@ -22,7 +22,7 @@ A spawned sub-agent does **not** inherit `${CLAUDE_PLUGIN_ROOT}` / `${CLAUDE_SKI
 
 ## Procedure
 
-1. Read `EVOLUTION.md` §5 and §14 (from the absolute path you were given).
+1. Read §5 and §14 of `EVOLUTION.md`.
 2. Attack the answer through your lens **only**.
 3. Grade every objection by **what it does to the action** — not by how far a sentence is from perfect truth:
    - `fatal` — acting on the bottom line as written would likely go wrong, or the verdict does not follow from the cited evidence.

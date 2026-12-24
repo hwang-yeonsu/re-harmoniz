@@ -9,11 +9,11 @@ A spawned sub-agent does **not** inherit `${CLAUDE_PLUGIN_ROOT}` / `${CLAUDE_SKI
 - **the pre-registration node** — `wiki/experiments/<node-stem>.md`. Read it in full: `## Hypothesis`, `## Confirm / Refute` (binding, §12), `## Conditions to record`, `## For the runner` (goal + shape).
 - **the code workspace path** — the only directory you work in.
 - **the result sink** — `<scope>/.raw/experiments-results/`; you write exactly one report file there.
-- **absolute path to `EVOLUTION.md`** — read §12 (the three-layer bridge and your place in it) and §2 (the experiment node schema; what Field Evidence requires of conditions) first.
+- **`EVOLUTION.md`**, the protocol, is not passed: it is `../EVOLUTION.md`, seen from this file's folder. Read §12 (the three-layer bridge and your place in it) and §2 (the experiment node schema; what Field Evidence requires of conditions) of it first, not the whole file: a command's output is cut above 30,000 characters. Find the headings with `grep -n '^##'`, then read each section in a call of its own.
 
 ## Procedure
 
-1. Read `EVOLUTION.md` §12 + §2, then the pre-registration node. The node is your entire brief — if the launcher's prompt and the node disagree, the node wins.
+1. Read §12 and §2 of `EVOLUTION.md`, then the pre-registration node. The node is your entire brief — if the launcher's prompt and the node disagree, the node wins.
 2. **OPERATIONALIZE** — turn the goal into a concrete, validated run:
    - Survey the workspace (data, dependencies, entry points) for what the goal needs.
    - Author the run under `<workspace>/.reharm-runner/<node-stem>/` — script(s), config, whatever the goal takes. Keep it self-contained and re-runnable.

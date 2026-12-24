@@ -12,6 +12,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 from pathlib import Path
 
@@ -2249,11 +2250,11 @@ class FrontmatterCommentTest(unittest.TestCase):
 
     def test_every_node_example_of_the_protocol_lints_as_written(self):
         examples = {
-            kind: block
-            for block, kind in re.findall(
-                r"```yaml\n(---\ntype: (\w+).*?\n---\n)",
+            kind: textwrap.dedent(block)
+            for _, block, kind in re.findall(
+                r"^( *)```yaml\n(\1---\n\1type: (\w+).*?\n\1---\n)",
                 EVOLUTION.read_text(encoding="utf-8"),
-                re.DOTALL,
+                re.DOTALL | re.MULTILINE,
             )
         }
         self.assertEqual(

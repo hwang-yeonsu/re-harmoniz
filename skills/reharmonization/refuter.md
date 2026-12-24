@@ -20,7 +20,7 @@ A spawned sub-agent does **not** inherit `${CLAUDE_PLUGIN_ROOT}` / `${CLAUDE_SKI
   - `coherence` → the current conclusions of the node's `supports:` / `contradicts:` neighbors (the consistency surface).
   - `evidence` → nothing extra — the source-page originals above are the material.
   - `reproducibility` → the node's `## Objections & Limits` and `## Field Evidence` arrive inside the node body; plus, when the claim has a `type: experiment` pre-registration, its `## Confirm / Refute` block — that criterion is binding (§2, §12), never a post-hoc one.
-- **absolute path to `EVOLUTION.md`** — the one file you read yourself. Read §5 (the rubric and your lens's definition) and §2 (node schema) first.
+- **`EVOLUTION.md`**, the protocol, is not passed: it is `../../EVOLUTION.md`, seen from this file's folder. It is the one file you read yourself. Read §5 (the rubric and your lens's definition) and §2 (node schema) first, not the whole file: a command's output is cut above 30,000 characters. Find the headings with `grep -n '^##'`, then read each section in a call of its own.
 
 **What is deliberately withheld:** the session's mutation narrative — what changed, why, from which material, what the orchestrator hopes survives. If you find yourself wanting it, that is the anchor this isolation removes.
 
@@ -32,7 +32,7 @@ A spawned sub-agent does **not** inherit `${CLAUDE_PLUGIN_ROOT}` / `${CLAUDE_SKI
 
 ## Procedure
 
-1. Read `EVOLUTION.md` §5 + §2 (from the absolute path you were given).
+1. Read §5 and §2 of `EVOLUTION.md`.
 2. Attack the claim through your lens **only** — other failure modes belong to the other two refuters. For each flaw you find, ask whether it changes the `use:`; if not, it is a note.
 3. If a material you need was not provided (e.g. a cited source page is absent from the prompt), do **not** go looking for it — judge the gap itself through your lens: an uncheckable citation is a refutation reason for the `evidence` lens, an unverifiable condition for `reproducibility`, and so on.
 4. Return the JSON verdict (below). Nothing else.

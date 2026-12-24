@@ -55,17 +55,17 @@ A **research scope** is a self-contained folder anywhere (any directory tree):
 
 Every scope declares, in its `CLAUDE.md` (§10), the **practical questions it exists to answer**, written as decisions — one line each, with an ID:
 
-```markdown
-### Goal & Open Decisions
+ ```markdown
+ ### Goal & Open Decisions
 
-**Goal:** <one line: what acting on this research would accomplish>
+ **Goal:** <one line: what acting on this research would accomplish>
 
-| ID | Decision to settle | Status |
-|---|---|---|
-| D1 | For our ≤65B training runs, do we replace 32-bit Adam with 8-bit? | open |
-| D2 | Do we need a stable-embedding layer before shipping? | settled |
-| D3 | Which optimizer family do we standardize on? → split into D1, D5 | superseded |
-```
+ | ID | Decision to settle | Status |
+ |---|---|---|
+ | D1 | For our ≤65B training runs, do we replace 32-bit Adam with 8-bit? | open |
+ | D2 | Do we need a stable-embedding layer before shipping? | settled |
+ | D3 | Which optimizer family do we standardize on? → split into D1, D5 | superseded |
+ ```
 
 **Write the question the way it will be acted on.** The most useful rows name the context and the approach — *"under A, do we adopt B for G?"* — or the procedure being sought — *"how do we wire X into Y?"*. A row does not have to exist before research starts: `reharm:voicing` in topic mode (§15) maps a topic and proposes the questions worth answering, and the owner writes the rows. Each open decision gets one living answer (§14), which is where the research actually happens.
 
@@ -189,63 +189,63 @@ The one place this bites is promotion: the §3 `developing → hardened` gate do
 
 **Body structure (claim/mashup):**
 
-```markdown
-# Body — current-generation conclusion only
+ ```markdown
+ # Body — current-generation conclusion only
 
-Declarative, present tense, objections already absorbed. No change history in the body
-(git and evolution reports own the history).
+ Declarative, present tense, objections already absorbed. No change history in the body
+ (git and evolution reports own the history).
 
-## Objections & Limits
-- The CURRENT boundary conditions only — active objections and limits, each <= 2 lines,
-  present tense. Absorbing a refutation REWRITES this section to the new current set;
-  it never appends archaeology. Resolved objections, refuter narratives, adjudication
-  dates and rollback stories leave the node — the E#### report and git own them (§8).
-  Conflicts use > [!contradiction] callouts.
+ ## Objections & Limits
+ - The CURRENT boundary conditions only — active objections and limits, each <= 2 lines,
+   present tense. Absorbing a refutation REWRITES this section to the new current set;
+   it never appends archaeology. Resolved objections, refuter narratives, adjudication
+   dates and rollback stories leave the node — the E#### report and git own them (§8).
+   Conflicts use > [!contradiction] callouts.
 
-## Field Evidence
-- Append-only. Real-world validations / counterexamples / generalizations,
-  each with a wikilink to its origin (the "import" direction) and the conditions
-  the result held under (dataset, scale, hardware, hyperparameters — whatever bounds it).
-  A field result without its conditions cannot be adjudicated by the §5 reproducibility lens.
-```
+ ## Field Evidence
+ - Append-only. Real-world validations / counterexamples / generalizations,
+   each with a wikilink to its origin (the "import" direction) and the conditions
+   the result held under (dataset, scale, hardware, hyperparameters — whatever bounds it).
+   A field result without its conditions cannot be adjudicated by the §5 reproducibility lens.
+ ```
 
 ### Experiment node (field-experiment pre-registration)
 
 A separate node kind, kept in `wiki/experiments/`. It is a **design record**, not a knowledge node: it does **not** evolve, never gains a `generation`, and is excluded from frontier scoring. It exists to pre-register — *before* the run — what result would confirm or refute a crux (or a claim), so the imported field evidence (§4 Phase C) is judged against a criterion fixed in advance, not chosen post-hoc. The full procedure lives in the experiment-design skill and the bridge in §12.
 
-```yaml
----
-type: experiment
-title: "What this experiment puts under test, declarative"
-created: 2026-06-19
-updated: 2026-06-19
-status: planned                 # planned | running | imported | abandoned | retired
-claim: "[[target-claim]]"       # the claim(s)/question(s) this experiment serves — a wikilink or a list
-runner: "/autoresearch:plan"    # optional: external bridge entry point (tool-agnostic, §12); `owner` = only the owner can run it
----
+ ```yaml
+ ---
+ type: experiment
+ title: "What this experiment puts under test, declarative"
+ created: 2026-06-19
+ updated: 2026-06-19
+ status: planned                 # planned | running | imported | abandoned | retired
+ claim: "[[target-claim]]"       # the claim(s)/question(s) this experiment serves — a wikilink or a list
+ runner: "/autoresearch:plan"    # optional: external bridge entry point (tool-agnostic, §12); `owner` = only the owner can run it
+ ---
 
-## Hypothesis
-The target claim restated as the proposition under test.
+ ## Hypothesis
+ The target claim restated as the proposition under test.
 
-## Decision at stake            <!-- §12 decision gate, pre-registered -->
-- CONFIRM → <what changes **outside the wiki**: a design, build, deploy, or spend decision>
-- REFUTE  → <what changes **outside the wiki**, and it must differ from the CONFIRM row>
+ ## Decision at stake            <!-- §12 decision gate, pre-registered -->
+ - CONFIRM → <what changes **outside the wiki**: a design, build, deploy, or spend decision>
+ - REFUTE  → <what changes **outside the wiki**, and it must differ from the CONFIRM row>
 
-## Confirm / Refute             <!-- §5 reproducibility lens, pre-registered -->
-- CONFIRM if: <observable / numeric criterion fixed before the run>
-- REFUTE if:  <failure condition or counterexample fixed before the run>
+ ## Confirm / Refute             <!-- §5 reproducibility lens, pre-registered -->
+ - CONFIRM if: <observable / numeric criterion fixed before the run>
+ - REFUTE if:  <failure condition or counterexample fixed before the run>
 
-## Conditions to record         <!-- §2 Field Evidence requirement -->
-- dataset / scale / hardware / hyperparameters the result must hold under and report.
+ ## Conditions to record         <!-- §2 Field Evidence requirement -->
+ - dataset / scale / hardware / hyperparameters the result must hold under and report.
 
-## For the runner               <!-- input to the external operationalize step (§12) -->
-- goal: "<plain-language objective>"
-- shape: confirmatory | exploratory | debug
-- result_sink: .raw/experiments-results/
+ ## For the runner               <!-- input to the external operationalize step (§12) -->
+ - goal: "<plain-language objective>"
+ - shape: confirmatory | exploratory | debug
+ - result_sink: .raw/experiments-results/
 
-## Handoff
-- the exact next command, run by the user in the code workspace (never here).
-```
+ ## Handoff
+ - the exact next command, run by the user in the code workspace (never here).
+ ```
 
 **Mandatory keys:** `type: experiment`, `title`, `created`, `status`, `claim`. `claim:` is a single wikilink **or a list** — one run routinely serves several claims and even an open question at once (field-evidenced), and forcing a singular key just misdeclares that. The four evolution-mechanic keys (`confidence`, `generation`, `last_challenged`, `challenges_survived`) are **omitted by design** — an experiment node is not graded, only its imported *result* is (against the pre-registered criterion). `status` uses the experiment lifecycle, never the maturity ladder. Whoever starts the run sets `status: running` and adds `Launched <date> by <the owner ｜ the loop, session …>` under `## Handoff`, so a `running` node always says who vouches for it. **`## Decision at stake` is required for any pre-registration that is still live** (`planned`/`running`) — a pre-registration that cannot name a decision is a record-keeping exercise, not an experiment (§12 decision gate). The requirement is scoped to live nodes so the rule stays additive: records written before the gate existed already ran, and §4 forbids editing a frozen design record. `wiki-lint.py` reports a live node without the section as `experiment_missing_decision_at_stake` (**warning** — whether a named decision is *real* is a judgement the gate makes with the user, not something a linter can settle). **`retired`** is for a pre-registration whose decision died rather than whose run failed — the design record stays verbatim (§4 forbids post-hoc redefinition), only the queue state changes; it requires a pointer to the deciding source and a re-open condition, and is distinct from `abandoned` (a run that produced nothing usable). An already-`imported` experiment whose *re-run* is retired keeps `status: imported` and carries the retirement as a banner — the node is not the thing being retired, the queued re-run is.
 
@@ -607,33 +607,33 @@ The report owns the *process* (what changed and why); the answer and the node bo
 - `## Claims & pruning` — one line per crux-ledger verdict, **opening with the depth it was judged at** (§5.1): `[[node]] — full: coherence ✓ · evidence ✗ · reproducibility ✓ → 2/3` or `[[node]] — single(evidence) ✓`; a reason clause only for refuted lenses and re-judgings. One line per prune with its §3 reason, one per deprecation or promotion with its evidence. `none` when none.
 - `log.md` entries are exactly **one line** — `## [date] <skill> | <one-line summary>` — detail belongs to the report; `hot.md` stays ~500 words.
 
-```markdown
----
-type: meta
-title: "E0001 — <one-line: what moved in the answer>"
-created: 2026-06-12
-session: E0001
-decision: D1                        <!-- the question this session served (§4 Phase B) -->
-crux: C2                            <!-- the crux it dug -->
-targets: ["[[answer-x]]"]           <!-- pages revised: the answer, plus any crux ledgers -->
----
+ ```markdown
+ ---
+ type: meta
+ title: "E0001 — <one-line: what moved in the answer>"
+ created: 2026-06-12
+ session: E0001
+ decision: D1                        <!-- the question this session served (§4 Phase B) -->
+ crux: C2                            <!-- the crux it dug -->
+ targets: ["[[answer-x]]"]           <!-- pages revised: the answer, plus any crux ledgers -->
+ ---
 
-# E0001 — <one-line: what moved in the answer>
+ # E0001 — <one-line: what moved in the answer>
 
-## Question & Crux       <!-- Phase B: active question, crux candidates by value of information, the user's pick, why -->
+ ## Question & Crux       <!-- Phase B: active question, crux candidates by value of information, the user's pick, why -->
 
-## Dig                   <!-- Phase C: angles run, sources landed, adjacent transfers -->
+ ## Dig                   <!-- Phase C: angles run, sources landed, adjacent transfers -->
 
-## Answer revision       <!-- crux reading, options/cruxes added, verdict · conditions · confidence before → after -->
+ ## Answer revision       <!-- crux reading, options/cruxes added, verdict · conditions · confidence before → after -->
 
-## Red team              <!-- Phase D: per lens fatal/condition/note counts; each fatal/condition and how it was absorbed -->
+ ## Red team              <!-- Phase D: per lens fatal/condition/note counts; each fatal/condition and how it was absorbed -->
 
-## Claims & pruning      <!-- crux-ledger verdicts (depth-marked), prunes, deprecations, promotions — or "none" -->
+ ## Claims & pruning      <!-- crux-ledger verdicts (depth-marked), prunes, deprecations, promotions — or "none" -->
 
-## Decision movement     <!-- verdict changed? cruxes retired? settled / closer + what remains / unmoved + why -->
+ ## Decision movement     <!-- verdict changed? cruxes retired? settled / closer + what remains / unmoved + why -->
 
-## Next                  <!-- next crux candidates; probes handed to experiment-design / critique / escalation -->
-```
+ ## Next                  <!-- next crux candidates; probes handed to experiment-design / critique / escalation -->
+ ```
 
 `## Decision movement` is the section a reader checks first, and the one that makes a hollow session visible: three sessions of "no crux retired, verdict unchanged" is exactly what §7's fourth change-strategy trigger counts.
 
@@ -641,25 +641,25 @@ targets: ["[[answer-x]]"]           <!-- pages revised: the answer, plus any cru
 
 Master catalog, always current (§8). The **Questions** table comes first: it is the scope's scoreboard, and reading it should answer "what do we currently think we should do, and how sure are we?" without opening anything else.
 
-```markdown
-# Index — <scope name>
+ ```markdown
+ # Index — <scope name>
 
-**Questions:** 3 declared · 2 open · 1 settled (2026-06-12)
+ **Questions:** 3 declared · 2 open · 1 settled (2026-06-12)
 
-| ID | Question | Status | Answer — current verdict | Confidence | Gen | Open cruxes |
-|---|---|---|---|---|---|---|
-| D1 | ≤65B runs: replace 32-bit Adam with 8-bit? | open | [[8bit-adam-answer]] — pilot at ≤65B; adopt if the eval-loss gap stays < tol | medium | 3 | 1 |
-| D2 | Stable-embedding layer before shipping? | settled | [[stable-embedding-answer]] — yes | high | 4 | 0 |
+ | ID | Question | Status | Answer — current verdict | Confidence | Gen | Open cruxes |
+ |---|---|---|---|---|---|---|
+ | D1 | ≤65B runs: replace 32-bit Adam with 8-bit? | open | [[8bit-adam-answer]] — pilot at ≤65B; adopt if the eval-loss gap stays < tol | medium | 3 | 1 |
+ | D2 | Stable-embedding layer before shipping? | settled | [[stable-embedding-answer]] — yes | high | 4 | 0 |
 
-## Claims — crux ledgers
+ ## Claims — crux ledgers
 
-**Census:** 5 nodes · seed 1 · developing 2 · hardened 1 · evergreen 0 · deprecated 0 · pruned 1 (2026-06-12)
+ **Census:** 5 nodes · seed 1 · developing 2 · hardened 1 · evergreen 0 · deprecated 0 · pruned 1 (2026-06-12)
 
-| Node | Crux | Serves | Status | Gen | Confidence | Updated |
-|---|---|---|---|---|---|---|
-| [[claim-x]] | D1/C2 | D1 | developing | 3 | medium | 2026-06-11 |
-| [[claim-y]] | — | — | pruned | 2 | medium | 2026-06-11 |
-```
+ | Node | Crux | Serves | Status | Gen | Confidence | Updated |
+ |---|---|---|---|---|---|---|
+ | [[claim-x]] | D1/C2 | D1 | developing | 3 | medium | 2026-06-11 |
+ | [[claim-y]] | — | — | pruned | 2 | medium | 2026-06-11 |
+ ```
 
 The `**Census:**` line keeps its v1 shape (`N nodes · <status> <count> …`) because `wiki-lint.py` reads it for `census_drift`. Answers to `questions/` pages rather than decisions get a short table of their own. A long run of `—` in the `Crux` column of a scope with open questions is the signal that claims outran the cruxes — the v1 failure pattern — and the prune sweep (§4 Phase C) is where it is paid down.
 
@@ -718,38 +718,38 @@ The answer is the unit of evolution: one page per question, kept in `wiki/delive
 
 Written in the scope's content language; section headings stay English (§9) so tools and lint can find them.
 
-```markdown
-# <the question, restated>
+ ```markdown
+ # <the question, restated>
 
-**Bottom line:** <≤3 lines — the verdict, the condition it rides on, the next action>
-**Confidence:** <high｜medium｜low> — <the open crux that caps it, or "robust to every open crux"> · g<generation>
+ **Bottom line:** <≤3 lines — the verdict, the condition it rides on, the next action>
+ **Confidence:** <high｜medium｜low> — <the open crux that caps it, or "robust to every open crux"> · g<generation>
 
-## Frame
-- **Context (A):** what is fixed and what is actually a choice; scale, constraints, what already exists
-- **Approach (B):** exactly what is being evaluated
-- **Reasonable means:** the criteria that decide it here — payoff, cost and effort, risk, time to value, reversibility, fit with what exists, upkeep
-- **Stakes:** one-way or two-way door — how expensive being wrong is, which sets how much evidence the verdict needs
+ ## Frame
+ - **Context (A):** what is fixed and what is actually a choice; scale, constraints, what already exists
+ - **Approach (B):** exactly what is being evaluated
+ - **Reasonable means:** the criteria that decide it here — payoff, cost and effort, risk, time to value, reversibility, fit with what exists, upkeep
+ - **Stakes:** one-way or two-way door — how expensive being wrong is, which sets how much evidence the verdict needs
 
-## Options
-| Option | Wins when | Fails when | Status |
+ ## Options
+ | Option | Wins when | Fails when | Status |
 
-## Cruxes
-| ID | Crux — the uncertainty, as a question | Moves the verdict how | Reading · confidence | Evidence | Status | Next probe |
+ ## Cruxes
+ | ID | Crux — the uncertainty, as a question | Moves the verdict how | Reading · confidence | Evidence | Status | Next probe |
 
-## Adjacent evidence
-| Field / context | What transfers | Transfers if | Bearing |
+ ## Adjacent evidence
+ | Field / context | What transfers | Transfers if | Bearing |
 
-## Answer
-<the reasoning: the verdict per option and condition, each load-bearing sentence citing its evidence inline —
- ([[source]]), ([[ledger-claim]] developing · medium · g2), (C2 resolved)>
-Also read: <[[source]] links — sources whose implications name this question but that no sentence cites>
+ ## Answer
+ <the reasoning: the verdict per option and condition, each load-bearing sentence citing its evidence inline —
+  ([[source]]), ([[ledger-claim]] developing · medium · g2), (C2 resolved)>
+ Also read: <[[source]] links — sources whose implications name this question but that no sentence cites>
 
-## Conditions & risks
-<what the verdict rides on; red-team conditions absorbed here (§5); residual risks and notes>
+ ## Conditions & risks
+ <what the verdict rides on; red-team conditions absorbed here (§5); residual risks and notes>
 
-## Next probes
-<the next dig, pilot, experiment, or owner ruling — plans are legal here, unlike in claim bodies (§2)>
-```
+ ## Next probes
+ <the next dig, pilot, experiment, or owner ruling — plans are legal here, unlike in claim bodies (§2)>
+ ```
 
 - **Cruxes** are numbered `C1, C2 …` per answer and never reused, like decision IDs. Status: `open` · `resolved` (evidence settled it) · `robust` (the action recommended in A is the same whichever way it resolves — see the cap below) · `moot` (a reframe or a resolved neighbour removed it — say which). The crux table *is* "what would change this conclusion" turned into the research agenda: every session's target comes from it (§4 Phase B).
 - **`Next probe`** opens with its kind, so routing never has to interpret prose: `dig` (a session can move it, §4) · `pilot` (only a measurement, pilot or experiment can, §12 — the cell links its experiment node once one exists) · `ruling` (only the owner's values, priorities or risk appetite can, `reharm:critique`) · `escalate` (only a deeper external pass can, §13) — then says exactly what. A retired crux's cell reads `—`. Every skill that adds a crux row writes the kind — `dig` unless only a pilot, the owner or a deeper pass could move it. A row with a missing or unknown kind is read as `dig`, so no crux is left without a route.
