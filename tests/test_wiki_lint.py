@@ -8,6 +8,7 @@ reported separately as `unresolved_external` and do not break `clean`.
 """
 
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -15,6 +16,7 @@ import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "wiki-lint.py"
+EVOLUTION = SCRIPT.parent.parent / "EVOLUTION.md"
 
 
 def node_text(
@@ -1876,6 +1878,20 @@ class DecisionRowShapeTest(unittest.TestCase):
         self.assertEqual(data["counts"]["duplicate_decision_id"], 1)
         self.assertEqual(data["counts"]["unparsed_decision_rows"], 1)
 
+    def test_a_status_the_linter_cannot_read_is_reported_and_stays_open(self):
+        # someone meant each of these to say something; reading it as `open` is
+        # right (§1), doing so silently would send research after a closed question
+        cells = ["**settled**", "완료", "done", ""]
+        rows = [f"| D{i} | 결정 | {cell} |" for i, cell in enumerate(cells, 1)]
+        write(self.scope, "CLAUDE.md", scope_claude_md(*rows))
+        self._pair(a_fm='serves: ["D1"]', b_fm='serves: ["D1"]')
+        data = self.lint()
+        ids = [f"D{i}" for i in range(1, len(cells) + 1)]
+        self.assertEqual(data["decisions"]["open"], ids)
+        self.assertEqual(
+            [f["id"] for f in data["findings"]["unparsed_decision_rows"]], ids
+        )
+
     def test_unparsed_rows_never_break_clean(self):
         write(self.scope, "CLAUDE.md", scope_claude_md("| D1 | 상태 칸이 없다 |"))
         self._pair(a_fm='serves: ["D1"]', b_fm='serves: ["D1"]')
@@ -2081,6 +2097,18 @@ class LivingAnswerTest(unittest.TestCase):
         data = self.lint()
         self.assertEqual(data["findings"]["open_decision_without_answer"], [])
 
+    def test_a_question_key_outside_deliverables_answers_nothing(self):
+        self._decisions("| D1 | 하나 | open |")
+        write(
+            self.scope,
+            "wiki/questions/q.md",
+            '---\ntype: question\ntitle: "q"\nstatus: open\nquestion: D1\n---\n',
+        )
+        data = self.lint()
+        self.assertEqual(
+            [f["id"] for f in data["findings"]["open_decision_without_answer"]], ["D1"]
+        )
+
     def test_a_list_valued_question_answers_nothing_and_does_not_crash(self):
         self._decisions("| D1 | 하나 | open |")
         write(self.scope, "wiki/deliverables/a.md", answer_text(question="\n  - D1"))
@@ -2202,6 +2230,86 @@ class LivingAnswerTest(unittest.TestCase):
         self.assertEqual(data["counts"]["open_decision_without_answer"], 1)
         self.assertEqual(data["counts"]["answer_missing_cruxes"], 1)
         self.assertTrue(data["clean"])
+
+
+class FrontmatterCommentTest(unittest.TestCase):
+    """The §2 schema examples annotate their keys with trailing YAML comments, so
+    a node written from them carries comments too: they are never the value."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.scope = Path(self._tmp.name)
+        self.addCleanup(self._tmp.cleanup)
+        write(self.scope, "CLAUDE.md", scope_claude_md("| D1 | 하나 | open |"))
+
+    def lint(self) -> dict:
+        proc = run_lint(self.scope)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        return json.loads(proc.stdout)
+
+    def test_every_node_example_of_the_protocol_lints_as_written(self):
+        examples = {
+            kind: block
+            for block, kind in re.findall(
+                r"```yaml\n(---\ntype: (\w+).*?\n---\n)",
+                EVOLUTION.read_text(encoding="utf-8"),
+                re.DOTALL,
+            )
+        }
+        self.assertEqual(
+            sorted(examples), ["claim", "deliverable", "experiment", "question"]
+        )
+        for kind, block in examples.items():
+            write(self.scope, f"wiki/{kind}s/예시-{kind}.md", block + "\n## Cruxes\n")
+        data = self.lint()
+        self.assertEqual(data["findings"]["missing_frontmatter"], [])
+        self.assertEqual(data["findings"]["unknown_serves_target"], [])
+        self.assertEqual(data["findings"]["open_decision_without_answer"], [])
+
+    def test_a_comment_never_joins_a_list_value(self):
+        forms = {
+            "인라인": 'serves: ["D1"]  # 주 결정',
+            "블록": "serves:  # 어디에 쓰나\n  - D1  # 주 결정",
+        }
+        for stem, extra_fm in forms.items():
+            write(self.scope, f"wiki/claims/{stem}.md", node_text(extra_fm=extra_fm))
+        data = self.lint()
+        self.assertEqual(data["findings"]["unknown_serves_target"], [])
+        self.assertEqual(data["findings"]["unassigned_claims"], [])
+
+    def test_a_value_left_as_only_its_comment_is_reported_not_a_crash(self):
+        # the §2 line copied but never filled in: read as an empty value it would
+        # pass unreported, and an empty `status` takes the whole scope's lint down
+        blank = "# seed | developing"
+        write(
+            self.scope,
+            "wiki/claims/a.md",
+            node_text(status=blank, confidence=blank),
+        )
+        write(
+            self.scope,
+            "wiki/experiments/b.md",
+            experiment_text(status=blank, created=blank),
+        )
+        data = self.lint()
+        self.assertEqual(
+            {
+                Path(f["path"]).stem: f["invalid"]
+                for f in data["findings"]["missing_frontmatter"]
+            },
+            {
+                "a": {"status": blank, "confidence": blank},
+                "b": {"status": blank, "created": blank, "updated": blank},
+            },
+        )
+
+    def test_a_hash_inside_quotes_belongs_to_the_value(self):
+        write(self.scope, "wiki/claims/a.md", node_text(confidence='"low # high"'))
+        data = self.lint()
+        self.assertEqual(
+            [f["invalid"] for f in data["findings"]["missing_frontmatter"]],
+            [{"confidence": "low # high"}],
+        )
 
 
 if __name__ == "__main__":

@@ -211,8 +211,16 @@ def log(msg: str) -> None:
     print(msg, file=sys.stderr)
 
 
+def _strip_comment(s: str) -> str:
+    """`s` without a YAML trailing comment, which the §2 examples carry. Inside
+    quotes or a bracketed list a ` #` is text, so only what follows them goes."""
+    if s[:1] in ('"', "'", "["):
+        return re.sub(r"""^("[^"]*"|'[^']*'|\[.*\])\s+#.*$""", r"\1", s)
+    return re.sub(r"(^|\s+)#.*$", "", s)
+
+
 def _unquote(s: str) -> str:
-    return s.strip().strip('"').strip("'")
+    return _strip_comment(s.strip()).strip('"').strip("'")
 
 
 def parse_frontmatter(text: str) -> tuple[dict | None, str]:
@@ -234,7 +242,8 @@ def parse_frontmatter(text: str) -> tuple[dict | None, str]:
         km = FM_KEY_RE.match(line)
         if not km:
             continue
-        key, val = km.group(1), km.group(2).strip()
+        key, raw = km.group(1), km.group(2).strip()
+        val = _strip_comment(raw)
         if val == "":
             items: list = []
             item_indent = -1
@@ -261,7 +270,8 @@ def parse_frontmatter(text: str) -> tuple[dict | None, str]:
                     items[-1][nm.group(2)] = _unquote(nm.group(3))
                     continue
                 break
-            fm[key] = items
+            # a key left with only its comment keeps that text, so the checks report it
+            fm[key] = items or raw or []
         else:
             fm[key] = _unquote(val)
     return fm, body
@@ -881,6 +891,17 @@ def load_declared_decisions() -> tuple[dict, list[dict], list[dict]]:
             )
         sm = DECISION_STATUS_RE.match(cells[2]) if len(cells) >= 3 else None
         status = sm.group(1).lower() if sm else ""
+        if len(cells) >= 3 and status not in ("open", *DECISION_TERMINAL_STATUSES):
+            unparsed.append(
+                {
+                    "path": "CLAUDE.md",
+                    "id": did,
+                    "issue": f"`{did}` has a status the linter cannot read: "
+                    f"`{cells[2]}` (§10)",
+                    "hint": "counted as `open`; start the cell with `open`, "
+                    "`settled` or `superseded` — a qualifier may follow the word",
+                }
+            )
         bucket = status if status in DECISION_TERMINAL_STATUSES else "open"
         buckets[bucket].append(did)
     return result()
@@ -1043,11 +1064,7 @@ def check_gate_full_depth(node_pages: list[dict]) -> list[dict]:
 
 
 # §14 crux table heading — any level, English per §9, a trailing comment allowed
-CRUXES_HEADING_RE = re.compile(r"^#{1,6}\s+Cruxes\b", re.MULTILINE | re.IGNORECASE)
-# A YAML trailing comment (`question: D1  # …`, the §2 example) is not part of the
-# identity key. Stripped for `question:` only: other keys keep parse_frontmatter's
-# literal values, where a title may legitimately contain " #".
-TRAILING_COMMENT_RE = re.compile(r"\s+#.*$")
+CRUXES_HEADING_RE = re.compile(r"^#{1,6}\s+Cruxes\b", re.IGNORECASE)
 
 
 def has_crux_heading(body: str) -> bool:
@@ -1075,18 +1092,13 @@ def check_living_answers(
     the question (§14), and two pages would split its evolution in two.
     """
     open_ids = decisions["open"]
-    if not open_ids:
-        return [], [], []
     answered: dict[str, list[str]] = {}
     missing_cruxes: list[dict] = []
     for page in pages:
         if page["kind"] != "deliverables":
             continue
         question = (page["fm"] or {}).get("question")
-        if not isinstance(question, str):
-            continue
-        question = _unquote(TRAILING_COMMENT_RE.sub("", question))
-        if question not in open_ids:
+        if not isinstance(question, str) or question not in open_ids:
             continue
         answered.setdefault(question, []).append(page["path"])
         if not has_crux_heading(page.get("body") or ""):

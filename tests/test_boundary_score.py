@@ -293,6 +293,33 @@ class ServesFilterTest(unittest.TestCase):
             keys = [r["title_key"] for r in self._rows("--serves", decision)]
             self.assertEqual(keys, ["맨쉼표노드"])
 
+    def test_a_trailing_yaml_comment_never_joins_a_list_value(self):
+        # the §2 examples annotate their keys; `wiki-lint.py` reads these nodes as
+        # bound to D1, so both tools must agree here too
+        forms = {
+            "인라인": 'serves: ["D1"]  # 주 결정\nsources: ["[[싱크A]]"]  # 근거, 하나',
+            "블록": "serves:  # 어디에 쓰나\n  - D1  # 주 결정\n"
+            'sources:  # 근거\n  - "[[싱크A]]"  # 하나',
+        }
+        for stem, extra_fm in forms.items():
+            write_node(
+                self.scope,
+                f"wiki/claims/{stem}.md",
+                title=stem,
+                updated=self.today,
+                body="[[싱크A]] [[싱크B]]",
+                extra_fm=extra_fm,
+            )
+        for sink in ("싱크A", "싱크B"):
+            write_node(
+                self.scope, f"wiki/claims/{sink}.md", title=sink, updated=self.today
+            )
+        rows = {r["title_key"]: r for r in self._rows("--serves", "D1")}
+        self.assertEqual(sorted(rows), sorted(forms))
+        for stem in forms:
+            self.assertEqual(rows[stem]["serves"], ["D1"])
+            self.assertEqual(rows[stem]["sources_count"], 1)
+
     def test_page_missing_from_the_filtered_set_says_which_decision(self):
         # the page exists; it just does not serve D2. "no page matches" alone
         # reads as "no such page", which sends the reader looking for a typo.
