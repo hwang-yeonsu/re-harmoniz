@@ -1,8 +1,8 @@
 ---
-description: "re:Harmoniz — scaffold a research scope (asking what decisions it exists to settle) and/or seed it: repo URL, article, pseudocode, note, or rough idea → .raw/ → claim nodes, minted only where the source bears on a declared decision."
+description: "re:Harmoniz — scaffold a research scope (asking which practical questions it exists to answer) and/or land material in it: repo URL, article, paper, pseudocode, note, or experiment report → .raw/ → one sources/ page with what it says and what it implies for each open question. No claims are minted at ingestion."
 ---
 
-# reharm:root — Scaffold & Atomic Seeding
+# reharm:root — Scaffold & Answer-Directed Ingestion
 
 Namespaced slash entry point. Dispatches to the bundled `root` skill so that `/reharm:root` stays available alongside the auto-triggered skill, without loading the full skill description into every session.
 

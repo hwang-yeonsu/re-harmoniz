@@ -1,5 +1,5 @@
 ---
-description: "re:Harmoniz next-step advisor (read-only) — inspects a scope's declared decisions plus its wiki state and recommends which skill to run next, with the evidence that triggered it. Ordered so realizing earned value or lowering future cost outranks adding work."
+description: "re:Harmoniz next-step advisor (read-only) — reads a scope's questions and each living answer's state (verdict, confidence, open cruxes, staleness) and recommends which skill to run next, with the evidence that triggered it. No research before there is an answer to aim it at; realizing earned value outranks adding work."
 ---
 
 # reharm:pushing — Next-Step Advisor (read-only)

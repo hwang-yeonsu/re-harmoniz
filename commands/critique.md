@@ -1,8 +1,8 @@
 ---
-description: "re:Harmoniz adjudication and pruning — gather the ambiguous backlog (open questions, stalled low-confidence nodes, unresolved contradictions, lint warnings) plus the prune queue (nodes bearing on no open decision) and resolve both through a user interview."
+description: "re:Harmoniz owner rulings — the calls only you can make: settle a question whose answer is actionable, rule on cruxes that turn on your values or risk appetite, adopt or reject reframes, clear `Unresolved` lines (what no red team has cleared) and resolve contradictions, and prune or re-bind claims nothing rests on — through one short interview."
 ---
 
-# reharm:critique — User Adjudication of the Ambiguous Backlog
+# reharm:critique — Owner Rulings
 
 Namespaced slash entry point. Dispatches to the bundled `critique` skill so that `/reharm:critique` stays available alongside the auto-triggered skill, without loading the full skill description into every session.
 

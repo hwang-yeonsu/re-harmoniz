@@ -41,7 +41,7 @@ Checks (EVOLUTION.md §4 Phase E.3):
   9. goal binding (§10, §2) — the scope CLAUDE.md declares the decisions it
      exists to settle (`| D1 | … | open |` rows under a `Goal & Open Decisions`
      heading) and evolving nodes bind to them via `serves:`. Reported as
-     `no_decisions_declared` (only once evolving nodes exist),
+     `no_decisions_declared` (only once claims, sources or answers exist),
      `unparsed_decision_rows` (a decision-shaped row the parser could not
      bucket — reported rather than dropped, because a dropped row retires its
      decision and §4 Phase C then reads its nodes as prune candidates),
@@ -62,6 +62,17 @@ Checks (EVOLUTION.md §4 Phase E.3):
      that witness; a post-gate node carrying it at 0 is reported as
      `gate_without_full_depth`. Absent = a node that predates the key, so the
      check stays quiet. Warning.
+ 12. living answers (§14, 2.0.0) — the answer to each open decision is the
+     unit of evolution: a `deliverables/` page whose `question:` is the
+     decision ID, carrying a `## Cruxes` table sessions target from. Reported
+     as `open_decision_without_answer` (fires even on an empty scope:
+     answer-first), `answer_missing_cruxes` (answers of open decisions
+     only, so pre-2.0.0 deliverables keep their contract; a heading inside a
+     code fence does not count), and `duplicate_answer` (two pages answering
+     one open decision — §14 identity is the question). The answer's
+     optional `generation` / `confidence` / `last_challenged` keys need no
+     check of their own — the generic int/enum/date validation covers them.
+     Warnings.
 
 `clean` = the five checks all count zero (`unresolved_external`,
 `allowed_external`, `legacy_question_status`, `census_drift`,
@@ -69,7 +80,8 @@ Checks (EVOLUTION.md §4 Phase E.3):
 `experiment_missing_decision_at_stake`, `no_decisions_declared`,
 `unparsed_decision_rows`, `duplicate_decision_id`, `unknown_serves_target`,
 `stale_serves_target`, `unassigned_claims`, `prune_without_restore_point`,
-and `gate_without_full_depth` are warnings and excluded).
+`gate_without_full_depth`, `open_decision_without_answer`,
+`answer_missing_cruxes`, and `duplicate_answer` are warnings and excluded).
 
 Usage:
   wiki-lint.py            # human-readable text
@@ -110,9 +122,10 @@ REQUIRED_PAGE_KEYS = ("type", "title")
 # NONE of the evolution mechanics (generation/confidence/last_challenged/
 # challenges_survived), which is why they are not in EVOLVING_DIRS.
 REQUIRED_EXPERIMENT_KEYS = ("type", "title", "created", "status", "claim")
-# Deliverables (§14) are non-evolving answer syntheses: page keys plus the
-# question that is their identity, `updated` because they are re-derived in
-# place — and none of the evolution mechanics (they are never graded).
+# Deliverables (§14) are living answers: page keys plus the question that is
+# their identity, and `updated` because they are revised in place. Their
+# evolution keys (generation/confidence/last_challenged) are optional, so a
+# pre-2.0 deliverable stays valid; when present they are validated like any other.
 REQUIRED_DELIVERABLE_KEYS = ("type", "title", "created", "updated", "question")
 VALID_ENUMS = {
     "type": {
@@ -198,8 +211,16 @@ def log(msg: str) -> None:
     print(msg, file=sys.stderr)
 
 
+def _strip_comment(s: str) -> str:
+    """`s` without a YAML trailing comment, which the §2 examples carry. Inside
+    quotes or a bracketed list a ` #` is text, so only what follows them goes."""
+    if s[:1] in ('"', "'", "["):
+        return re.sub(r"""^("[^"]*"|'[^']*'|\[.*\])\s+#.*$""", r"\1", s)
+    return re.sub(r"(^|\s+)#.*$", "", s)
+
+
 def _unquote(s: str) -> str:
-    return s.strip().strip('"').strip("'")
+    return _strip_comment(s.strip()).strip('"').strip("'")
 
 
 def parse_frontmatter(text: str) -> tuple[dict | None, str]:
@@ -221,7 +242,8 @@ def parse_frontmatter(text: str) -> tuple[dict | None, str]:
         km = FM_KEY_RE.match(line)
         if not km:
             continue
-        key, val = km.group(1), km.group(2).strip()
+        key, raw = km.group(1), km.group(2).strip()
+        val = _strip_comment(raw)
         if val == "":
             items: list = []
             item_indent = -1
@@ -248,7 +270,8 @@ def parse_frontmatter(text: str) -> tuple[dict | None, str]:
                     items[-1][nm.group(2)] = _unquote(nm.group(3))
                     continue
                 break
-            fm[key] = items
+            # a key left with only its comment keeps that text, so the checks report it
+            fm[key] = items or raw or []
         else:
             fm[key] = _unquote(val)
     return fm, body
@@ -268,9 +291,9 @@ def list_is_nonempty(val) -> bool:
     return True
 
 
-def extract_wikilinks(text: str) -> set[str]:
-    """Unique raw link targets, skipping fenced code blocks (frontmatter
-    wikilinks like `supports: ["[[x]]"]` are intentionally included)."""
+def lines_outside_fences(text: str) -> list[str]:
+    """The lines of `text` outside fenced code blocks (a fence closes only on
+    the same character, at least as long as the one that opened it)."""
     cleaned: list[str] = []
     fence_char: str | None = None
     fence_len = 0
@@ -287,9 +310,15 @@ def extract_wikilinks(text: str) -> set[str]:
         if fence_char is not None:
             continue
         cleaned.append(line)
+    return cleaned
+
+
+def extract_wikilinks(text: str) -> set[str]:
+    """Unique raw link targets, skipping fenced code blocks (frontmatter
+    wikilinks like `supports: ["[[x]]"]` are intentionally included)."""
     return {
         m.group(1).strip()
-        for m in WIKILINK_RE.finditer("\n".join(cleaned))
+        for m in WIKILINK_RE.finditer("\n".join(lines_outside_fences(text)))
         if m.group(1).strip()
     }
 
@@ -712,6 +741,8 @@ DECISION_ID_RE = re.compile(r"^D\d+$")
 # is the one outcome the reading exists to prevent.
 DECISION_STATUS_RE = re.compile(r"^([A-Za-z][A-Za-z-]*)")
 ANY_HEADING_RE = re.compile(r"^#{1,6}\s")
+# A decision cell that is nothing but `<…>` is the scope template's placeholder.
+PLACEHOLDER_CELL_RE = re.compile(r"^<[^<>]+>$")
 
 
 def split_table_cells(line: str) -> list[str]:
@@ -846,8 +877,31 @@ def load_declared_decisions() -> tuple[dict, list[dict], list[dict]]:
                     f"{did} | <decision> | open｜settled｜superseded |`",
                 }
             )
+        if len(cells) >= 2 and PLACEHOLDER_CELL_RE.match(cells[1]):
+            # still declared (the conservative reading), but made visible
+            unparsed.append(
+                {
+                    "path": "CLAUDE.md",
+                    "id": did,
+                    "issue": f"`{did}` still holds the template placeholder — it "
+                    "reads as an open decision with no question in it (§1)",
+                    "hint": "write the real question, or delete the row until "
+                    "there is one (`reharm:voicing` topic mode proposes some)",
+                }
+            )
         sm = DECISION_STATUS_RE.match(cells[2]) if len(cells) >= 3 else None
         status = sm.group(1).lower() if sm else ""
+        if len(cells) >= 3 and status not in ("open", *DECISION_TERMINAL_STATUSES):
+            unparsed.append(
+                {
+                    "path": "CLAUDE.md",
+                    "id": did,
+                    "issue": f"`{did}` has a status the linter cannot read: "
+                    f"`{cells[2]}` (§10)",
+                    "hint": "counted as `open`; start the cell with `open`, "
+                    "`settled` or `superseded` — a qualifier may follow the word",
+                }
+            )
         bucket = status if status in DECISION_TERMINAL_STATUSES else "open"
         buckets[bucket].append(did)
     return result()
@@ -1009,6 +1063,79 @@ def check_gate_full_depth(node_pages: list[dict]) -> list[dict]:
     return findings
 
 
+# §14 crux table heading — any level, English per §9, a trailing comment allowed
+CRUXES_HEADING_RE = re.compile(r"^#{1,6}\s+Cruxes\b", re.IGNORECASE)
+
+
+def has_crux_heading(body: str) -> bool:
+    """A `Cruxes` heading outside fenced code — an example in a fence is not the table."""
+    return any(CRUXES_HEADING_RE.match(line) for line in lines_outside_fences(body))
+
+
+def check_living_answers(
+    pages: list[dict], decisions: dict
+) -> tuple[list[dict], list[dict], list[dict]]:
+    """§14 (2.0.0): each open decision has a living answer, and it names its cruxes.
+
+    The answer — a `deliverables/` page whose `question:` is the decision ID — is
+    the unit of evolution, and sessions pick their target from its `## Cruxes`
+    table (§4 Phase B). Without either, research has nothing to aim at except
+    the claim graph, which is the claim-first failure 2.0.0 exists to remove.
+
+    Two warnings, both quiet until a decision is open: `open_decision_without_answer`
+    (fires even on an empty scope — answer-first means the answer comes before
+    the evidence) and `answer_missing_cruxes`, scoped to answers of *open*
+    decisions so every pre-2.0.0 deliverable of a settled decision or a
+    `questions/` page keeps its old contract. A list-valued `question:` is not
+    an identity key and answers nothing. A third warning, `duplicate_answer`,
+    names every open decision two or more pages claim to answer: identity is
+    the question (§14), and two pages would split its evolution in two.
+    """
+    open_ids = decisions["open"]
+    answered: dict[str, list[str]] = {}
+    missing_cruxes: list[dict] = []
+    for page in pages:
+        if page["kind"] != "deliverables":
+            continue
+        question = (page["fm"] or {}).get("question")
+        if not isinstance(question, str) or question not in open_ids:
+            continue
+        answered.setdefault(question, []).append(page["path"])
+        if not has_crux_heading(page.get("body") or ""):
+            missing_cruxes.append(
+                {
+                    "path": page["path"],
+                    "question": question,
+                    "hint": "add a `## Cruxes` table (§14): the uncertainties that "
+                    "would flip the verdict — `reharm:voicing` maps them",
+                }
+            )
+    unanswered = [
+        {
+            "path": "CLAUDE.md",
+            "id": did,
+            "issue": f"`{did}` is open but no living answer names it (`question: {did}`)",
+            "hint": "run `reharm:voicing` to frame it, map the options and cruxes, "
+            "and write the day-1 answer (§14, §15)",
+        }
+        for did in open_ids
+        if did not in answered
+    ]
+    duplicates = [
+        {
+            "question": did,
+            "paths": paths,
+            "issue": f"{len(paths)} pages answer `{did}` — one answer per question (§14)",
+            "hint": "fold them into one page (keep every citation); each folded page "
+            "becomes a one-line pointer whose `question:` links the survivor, so it "
+            "answers nothing — versions belong to git (§8)",
+        }
+        for did, paths in answered.items()
+        if len(paths) > 1
+    ]
+    return unanswered, missing_cruxes, duplicates
+
+
 def check_eval() -> list[dict]:
     """Validate the LATEST session's `E####.eval.json` against §7 schema v2:
     `pass` must be a boolean and `stagnation.verdict` one of the fixed enum.
@@ -1090,19 +1217,28 @@ def run(want_json: bool) -> int:
     unknown_serves, stale_serves, unassigned_claims = check_serves(node_pages, decisions)
     prune_restore = check_prune_restore_point(node_pages)
     gate_full_depth = check_gate_full_depth(node_pages)
-    # an undeclared goal only matters once there is something to steer (§10);
-    # a freshly scaffolded, empty scope stays quiet
+    unanswered, answer_no_cruxes, duplicate_answers = check_living_answers(
+        node_pages, decisions
+    )
+    # an undeclared goal only matters once there is something to steer (§10) —
+    # claims, or (2.0) the sources and answers that come before any claim; a
+    # freshly scaffolded, empty scope stays quiet
     no_decisions = (
         [
             {
                 "path": "CLAUDE.md",
-                "issue": "no `Goal & Open Decisions` block while evolving nodes "
-                "exist — nothing declares what the scope is steering toward (§10)",
+                "issue": "no `Goal & Open Decisions` block while the scope holds "
+                "claims, sources or answers — nothing declares what it is "
+                "steering toward (§10)",
                 "hint": "add `| D1 | <the decision to settle> | open |` rows under a "
                 "`### Goal & Open Decisions` heading",
             }
         ]
-        if decisions["declared"] == 0 and status_census["total"] > 0
+        if decisions["declared"] == 0
+        and (
+            status_census["total"] > 0
+            or any(p["kind"] in ("sources", "deliverables") for p in node_pages)
+        )
         else []
     )
 
@@ -1128,6 +1264,9 @@ def run(want_json: bool) -> int:
         "unassigned_claims": len(unassigned_claims),
         "prune_without_restore_point": len(prune_restore),
         "gate_without_full_depth": len(gate_full_depth),
+        "open_decision_without_answer": len(unanswered),
+        "answer_missing_cruxes": len(answer_no_cruxes),
+        "duplicate_answer": len(duplicate_answers),
     }
     clean = all(
         counts[k] == 0
@@ -1169,6 +1308,9 @@ def run(want_json: bool) -> int:
             "unassigned_claims": unassigned_claims,
             "prune_without_restore_point": prune_restore,
             "gate_without_full_depth": gate_full_depth,
+            "open_decision_without_answer": unanswered,
+            "answer_missing_cruxes": answer_no_cruxes,
+            "duplicate_answer": duplicate_answers,
         },
     }
 
@@ -1226,6 +1368,15 @@ def run(want_json: bool) -> int:
         (
             "hardened+ without a full-depth pass (warning — §3 gate, §5.1)",
             gate_full_depth,
+        ),
+        (
+            "open decisions with no living answer (warning — §14, run voicing)",
+            unanswered,
+        ),
+        ("living answers with no `## Cruxes` table (warning — §14)", answer_no_cruxes),
+        (
+            "open decisions answered by two or more pages (warning — §14)",
+            duplicate_answers,
         ),
     ):
         print(f"\n## {label}: {len(items)}")

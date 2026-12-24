@@ -1,8 +1,8 @@
 ---
-description: "re:Harmoniz answer synthesis — assembles what survived into one citable deliverable answering a declared decision (or the central question), confidence set by the weakest load-bearing link. Run it as soon as the decision can be taken. Writes only wiki/deliverables/ + close-out files; node states never change."
+description: "re:Harmoniz answer refresh — folds what the wiki already holds (new sources' implications, crux ledgers, field results, owner rulings) into one question's living answer: bottom line, crux readings, verdict and conditions, confidence capped by the weakest open crux. No new research, no generation gained. Writes only that answer page + close-out files."
 ---
 
-# reharm:ensemble — Answer Synthesis (deliverable)
+# reharm:ensemble — Answer Refresh (no new research)
 
 Namespaced slash entry point. Dispatches to the bundled `ensemble` skill so that `/reharm:ensemble` stays available alongside the auto-triggered skill, without loading the full skill description into every session.
 

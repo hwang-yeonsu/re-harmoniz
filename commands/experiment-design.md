@@ -1,5 +1,5 @@
 ---
-description: "re:Harmoniz field-experiment designer — pre-registers (designs) the experiment that would confirm or refute a claim stuck at the evergreen gate, then hands off to a runner (external, or the plugin's default runner-worker). Starts from the declared decision the run would move. Designs and records only; never runs code."
+description: "re:Harmoniz field-experiment and pilot designer — for a crux only a measurement or a pilot can retire (or a claim stuck at the evergreen gate), pre-registers the run: hypothesis, the two verdict branches at stake, a confirm/refute (adopt/kill) criterion fixed before the run, then hands off to a runner (external, or the plugin's default runner-worker). Designs and records only; never runs code."
 ---
 
 # reharm:experiment-design — Field-Experiment Designer (pre-registration)
@@ -10,7 +10,7 @@ Namespaced slash entry point. Dispatches to the bundled `experiment-design` skil
 
 1. Read the full skill instructions from the active plugin install: `${CLAUDE_PLUGIN_ROOT}/skills/experiment-design/SKILL.md`.
 2. Follow that SKILL.md exactly. Wherever it references `${CLAUDE_SKILL_DIR}`, treat it as `${CLAUDE_PLUGIN_ROOT}/skills/experiment-design` (so the protocol is at `${CLAUDE_PLUGIN_ROOT}/EVOLUTION.md`).
-3. Treat the user's arguments (the target claim, if given) as:
+3. Treat the user's arguments (the target crux such as `D1/C3`, or a claim, if given) as:
 
 ```text
 $ARGUMENTS

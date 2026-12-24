@@ -4,6 +4,84 @@ All notable changes to the `reharm` plugin are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] — 2026-12-24
+
+Every practical question now gets **one living answer on day one**, and each session improves that
+answer. 1.x split a question into small claims and tested whether each was true, so a scope could
+learn a lot and still not answer the question.
+
+### Upgrading from 1.x
+
+Do these three things. Your existing scopes, claims, answers and session records stay valid.
+
+1. **Update, then restart Claude Code.** Run both commands: the first fetches the new version list,
+   and without it the second says you are already up to date.
+   ```bash
+   claude plugin marketplace update re-harmoniz
+   claude plugin update reharm@re-harmoniz
+   ```
+2. **Give every open question its answer.** Run `/reharm:voicing D1`, then `D2`, and so on. It writes a
+   first answer, or converts your 1.x answer page in place. If a scope has no question yet,
+   `/reharm:voicing <topic>` proposes some and you pick.
+3. **If you use the autonomous loop, start it with `/reharm:loop-setup` next time**, not with `/loop`. It
+   replaces the 1.x `.claude/loop.md`, which does not know the new rules, keeps your settings, and starts
+   the loop.
+
+Two rare cases to check:
+
+- **A 1.x loop left an experiment at `status: running`.** The new loop cannot tell whether it is still
+  going, so it asks you once and starts no other experiment until you answer. To settle it now, set it
+  back to `planned` if the run is dead, or add `Launched <date> by the owner` under its `## Handoff` if
+  it is still going.
+- **A decision's status cell starts with anything but `open`, `settled` or `superseded`**, such as
+  `**open**` or `TBD`. It still counts as open, but the loop will not start until you fix the cell.
+
+After the upgrade `wiki-lint.py` may list many old claims under `unassigned_claims`. That is expected.
+They stay as they are until you decide about them in `/reharm:critique`.
+
+### Added
+
+- **`/reharm:voicing`** explores a question before research digs into it: it frames the question, scans
+  the field and its neighbours, and writes the day-one answer. Given only a topic, it proposes 3–7
+  questions. (§15)
+- **The living answer**: one page per question in `wiki/deliverables/`, with a bottom line, a confidence,
+  the options, and the **cruxes**, the few uncertainties that would flip the verdict. Confidence now says
+  how sound it is to act on the answer. (§14)
+- **A red team** attacks the answer whenever a session revises it. Three isolated reviewers ask how acting
+  on it would fail, whether the strongest alternative wins, and whether the evidence fits your situation.
+  (§5)
+- **Neighbouring fields** are part of every research step. What is borrowed is recorded with the
+  conditions under which it carries over. (§16)
+- **New lint warnings** for an open question with no answer, an answer with no cruxes, and two answers to
+  one question. A status cell the linter cannot read is now reported too.
+
+### Changed
+
+- **`/reharm:reharmonization`** works on one question and one crux per session.
+- **`/reharm:root`** no longer splits a source into claims. Each source gets one page that says what it
+  means for each open question.
+- **`/reharm:critique`** is now where you make the calls only you can make: settle a question, rule on a
+  crux, accept or reject a change to the question, cut what nothing rests on.
+- **`/reharm:ensemble`** refreshes an answer from what the wiki already holds, without new research.
+- **`/reharm:pushing`** sends each crux to the one step that can move it: research, a pilot, or you.
+- **`/reharm:experiment-design`** also designs pilots, with adopt and kill criteria fixed before the run.
+- **`/reharm:modal-interchange`** can borrow from a neighbouring field, not only from a second scope.
+- **The autonomous loop** runs step after step and stops only when what is left is yours. It skips an item
+  that stays stuck instead of ending the run, wakes up when an experiment finishes, and never asks you
+  anything in the middle of a step. `MAX_ITERS` now counts one run, not every run so far.
+- **Claims** are optional. A claim page is made only when a crux needs its own evidence record. (§2)
+- **Progress** is counted in cruxes resolved and verdicts changed. Three sessions on a question without
+  either mean it is time to explore again, not to dig further. (§7)
+
+### Removed
+
+- `.reharm-draft/` (claim drafts made while adding a source), and the loop setting `MAX_TARGETS`.
+- The loop's stop reason `exec-blocked-needs-human`: a run it cannot make is now filed for you, and the loop
+  goes on with the rest.
+
+Section numbers refer to [`EVOLUTION.md`](EVOLUTION.md), which holds the exact rules. The reasons and the
+test runs are in [PR #4](https://github.com/hwang-yeonsu/re-harmoniz/pull/4).
+
 ## [1.0.0] — 2026-08-04
 
 **The protocol optimized the wrong thing.** It graded propositions on truth and counted generations

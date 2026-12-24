@@ -65,8 +65,8 @@ TERMINAL_STATUSES = frozenset({"deprecated", "pruned"})
 # Aligned with EVOLUTION.md §1 (anatomy) and §2 (type enum). The protocol's
 # only non-evolving aux files are index/hot/log/overview and the meta/ tree.
 # `experiment` nodes (§2, §12) are pre-registration design records and
-# `deliverable` nodes (§14) are non-evolving answer snapshots, not knowledge
-# nodes — excluded from the frontier graph so they never skew a claim's score.
+# `deliverable` nodes (§14) are living answers, targeted through their crux
+# table rather than the graph — excluded so they never skew a claim's score.
 EXCLUDE_TYPES = {"meta", "experiment", "deliverable"}
 EXCLUDE_FILENAMES = {"index.md", "log.md", "hot.md", "overview.md"}
 EXCLUDE_PATH_PREFIXES = ("wiki/meta/",)
@@ -113,13 +113,20 @@ def log(msg: str) -> None:
     print(msg, file=sys.stderr)
 
 
+def _strip_comment(s: str) -> str:
+    """`s` without a YAML trailing comment — the same reading as wiki-lint.py's."""
+    if s[:1] in ('"', "'", "["):
+        return re.sub(r"""^("[^"]*"|'[^']*'|\[.*\])\s+#.*$""", r"\1", s)
+    return re.sub(r"(^|\s+)#.*$", "", s)
+
+
 def count_sources(fm_raw: str) -> int:
     """Number of entries under the `sources:` frontmatter key — inline
     (`sources: ["[[a]]", "[[b]]"]`) or block (`- "[[a]]"` lines)."""
     m = SOURCES_KEY_RE.search(fm_raw)
     if not m:
         return 0
-    inline = m.group(1).strip()
+    inline = _strip_comment(m.group(1).strip())
     if inline:
         if inline.startswith("["):
             inner = inline.strip("[]").strip()
@@ -144,7 +151,7 @@ def parse_list_key(fm_raw: str, key_re: re.Pattern) -> list[str]:
     m = key_re.search(fm_raw)
     if not m:
         return []
-    inline = m.group(1).strip()
+    inline = _strip_comment(m.group(1).strip())
     if inline:
         if inline.startswith("["):
             inner = inline.strip("[]").strip()
@@ -169,7 +176,7 @@ def parse_list_key(fm_raw: str, key_re: re.Pattern) -> list[str]:
     for line in fm_raw[m.end():].splitlines():
         dm = re.match(r"^\s*-\s+(\S.*)$", line)
         if dm:
-            entries.append(dm.group(1).strip().strip("\"'"))
+            entries.append(_strip_comment(dm.group(1).strip()).strip("\"'"))
         elif line.strip() == "":
             continue
         else:
