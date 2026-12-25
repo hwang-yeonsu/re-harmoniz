@@ -17,7 +17,7 @@ A spawned sub-agent does **not** inherit `${CLAUDE_PLUGIN_ROOT}` / `${CLAUDE_SKI
 ## Lenses (§5)
 
 - `premortem` — **it is some months later; the bottom line was acted on, and it failed.** Name the most plausible causes: implementation cost and effort, a mismatch with context A, a hidden dependency, a second-order effect, the people or process side, a condition the answer assumes but never states.
-- `alternative` — **steelman the strongest option the answer did not pick**: the status quo, doing nothing, a variant of B, an approach from a neighbouring field, or an option in its own `## Options` table. Where would it beat the verdict? Does the answer say why it does not?
+- `alternative` — **steelman the strongest option the answer did not pick**: the status quo, doing nothing, a variant of B, an approach from a neighbouring field, or an option in its own `## Options` table. Where would it beat the verdict? Does the answer say why it does not? Then weigh the `**Expected gain:**` line (§14): missing, not measured against leaving things as they are, or too small for what the recommendation costs → a `condition`. `unknown — <the probe that would size it>` is a valid line, not an objection.
 - `transfer` — **for each piece of evidence the verdict leans on: was it observed in a context like A?** Compare its context (scale, constraints, data, people, regime, period) against the `## Frame`. Which differences touch the mechanism the verdict relies on? Does every `## Adjacent evidence` row's *transfers if* condition actually hold in A? Is the evidence enough for the stakes — a one-way door needs more than a two-way door?
 
 ## Procedure

@@ -14,7 +14,8 @@ Bring a question you have to decide, such as *"for our training runs, do we swit
 
 The answer is one Markdown page in your own folder. It opens like this (some columns left out):
 
-> **Bottom line:** Adopt-if — switch ≤65B runs to 8-bit Adam if quality holds at our scale. Next: dig C1.
+> **Bottom line:** Adopt-if — switch ≤65B runs to 8-bit Adam if quality holds at our scale. Next: dig C1.\
+> **Expected gain:** optimizer memory falls from 8 to 2 GB per billion parameters (worked out from the number formats; not measured on our runs yet)\
 > **Confidence:** low — capped by C1
 >
 > | ID | Crux | Moves the verdict how | Next probe |

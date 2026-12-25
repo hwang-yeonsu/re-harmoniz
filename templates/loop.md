@@ -1,6 +1,6 @@
 <!-- templates/loop.md — copy to  <your research project>/.claude/loop.md  and fill in CONFIG, or let -->
 <!-- /reharm:loop-setup do both. Native /loop feeds this file to every tick and CUTS IT AT 25,000 BYTES -->
-<!-- (tests/test_loop_template.py guards that), so it stays short, self-contained and stateless: a tick -->
+<!-- so it stays short, self-contained and stateless: a tick -->
 <!-- recovers its state from the LEDGER, never from chat memory. It runs the /reharm:* skills; it is not one. -->
 
 # re:Harmoniz Autonomous Evolution Loop — one iteration
@@ -65,8 +65,8 @@ inside one, and no stop while any open decision still has work the loop may do.
                             · claims the loop may not prune (below) → one `needs-binding`;
                             · reframes → voicing files them itself (`reframe-<ID>-*`).
 - pushing                 : take its first row that is not OWNER-ONLY. Row 2 (map the questions) →
-                            STOP("no-decisions"). Rows 5, 7, 8, 10, 11 triggered only by OWNER-ONLY items →
-                            file those, take the next candidate.
+                            STOP("no-decisions"). Rows 5, 7-11 triggered only by OWNER-ONLY items →
+                            file those, take the next candidate; any other `planned` run: skip, JUDGE (b) has it.
 - voicing                 : question mode only, on the question pushing named. Fill the frame from
                             SCOPE/CLAUDE.md and the sources; what only the owner knows becomes a `ruling`
                             crux, not a guess. Reframes are filed, never applied; no decision row is written.
@@ -92,8 +92,8 @@ inside one, and no stop while any open decision still has work the loop may do.
                             row, rule a `ruling` crux, adopt or reject a reframe, escalate a question or raise a
                             generation; if a verdict looks like it settles a decision, say so in `summary`.
 - experiment-design       : the top open `pilot` crux with no run pending, the active decision's first. Non-empirical
-                            → the skill rewrites its probe to `dig`. No workspace path → it records it unset. Only
-                            the owner can run it (a rollout, their users) → `runner: owner`: the GATE leaves it.
+                            → the skill rewrites its probe to `dig`. No workspace path → it records it unset. No
+                            part can be run here (a rollout, their users) → `runner: owner`: the GATE leaves it.
                             A pass/fail limit that only the owner can set and the Frame does not give (how slow is
                             too slow, how many misses) → fix a provisional one, file it as a `ruling` crux in
                             this same tick, and have the runner report raw values. Once ruled, the owner's limit

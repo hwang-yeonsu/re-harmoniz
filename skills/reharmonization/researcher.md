@@ -15,7 +15,7 @@ The same worker serves three skills, in three modes (EVOLUTION.md §6):
 A spawned sub-agent does **not** inherit `${CLAUDE_PLUGIN_ROOT}` / `${CLAUDE_SKILL_DIR}`, so the orchestrator hands you everything as concrete values:
 
 - **mode** and **assignment** — the direction, the crux + angle, or the field.
-- **the question's frame** — the decision row, and the answer's `## Frame` when one exists (context A, approach B, criteria, stakes); for a crux dig, the crux row verbatim. In topic mode, the topic and the scope purpose.
+- **the question's frame** — the decision row, and the answer's `## Frame` when one exists (context A, approach B, criteria, stakes); for a crux dig, the crux row verbatim and what the owner does for each reading. In topic mode, the topic and the scope purpose.
 - **scope path** (absolute), **content language**, **source policy** and the `Web search` toggle from the scope `CLAUDE.md`.
 - **sources already in the scope** — the stems and titles of existing `wiki/sources/` pages, so you neither re-land nor double-count them.
 - **budget** — ≤2 search rounds, ≤5 fetches per round (§6), unless the orchestrator passes a smaller one.
