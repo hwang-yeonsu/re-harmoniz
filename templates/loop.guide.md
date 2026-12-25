@@ -209,7 +209,7 @@ session's context). If the goal needs things the workspace cannot offer (data,
 hardware, credentials, external services), the worker writes a *blocked* report instead
 of forcing a run — Phase C files it as `abandoned` for a human to unblock. A run only you can make (a production
 rollout, your own users) is recorded as `runner: owner`: it is pre-registered like any other, and the
-loop files it for you instead of launching it.
+loop files it for you instead of launching it. If part of it can be measured without you, that part is designed first.
 
 **Limits only you can set.** When the pass/fail line depends on your tolerance and nothing in the scope
 states it, the loop fixes a provisional one, files it as a `ruling`, and imports the raw values. It says
