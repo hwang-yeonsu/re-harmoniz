@@ -74,6 +74,7 @@ voicing이 D1의 틀을 잡습니다 — 맥락 A(≤65B 런, 지금의 메모�
 
 ```markdown
 **Bottom line:** Adopt-if — 우리 규모에서 품질이 유지되면 ≤65B 런을 8-bit Adam으로 전환. 다음: C1 파기.
+**Expected gain:** 옵티마이저 메모리가 파라미터 10억 개당 8 GB에서 2 GB로 줄어듦 (숫자 형식에서 계산한 값, 우리 런에서는 아직 측정 안 함)
 **Confidence:** low — C1이 상한 · g1
 
 ## Cruxes

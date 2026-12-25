@@ -74,6 +74,7 @@ Voicing frames D1 — context A (≤65B runs, today's memory budget, the existin
 
 ```markdown
 **Bottom line:** Adopt-if — switch ≤65B runs to 8-bit Adam if quality holds at our scale. Next: dig C1.
+**Expected gain:** optimizer memory falls from 8 to 2 GB per billion parameters (worked out from the number formats; not measured on our runs yet)
 **Confidence:** low — capped by C1 · g1
 
 ## Cruxes
