@@ -10,7 +10,8 @@ Your scopes and answers stay valid as they are. If you use the autonomous loop, 
 `/reharm:loop-setup` next time, not with `/loop`: your copy of the loop file still has an old rule.
 
 To repair an older answer now, run `/reharm:ensemble D1` once. It adds the new line, brings back results that
-got lost, and corrects a confidence that is too high. Otherwise that happens the next time the answer is revised.
+got lost, and corrects a confidence that is too high. Without it, the next
+session adds the line and corrects the confidence, but lost results stay lost.
 
 ### Added
 
