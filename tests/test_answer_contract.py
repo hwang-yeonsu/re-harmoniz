@@ -25,6 +25,10 @@ RANKERS = [
     ("skills/pushing/SKILL.md", "- **Each open question's answer**"),
     ("skills/pushing/SKILL.md", "| 15 |"),
 ]
+# How a line gives itself away as one that works out the verdict's confidence.
+LEVELS = re.compile(
+    r"§14 cap\b|capped by the weakest open crux|answer `generation \+1`"
+)
 
 
 def read(name: str) -> str:
@@ -72,13 +76,35 @@ class AnswerContractTest(unittest.TestCase):
         }
         self.assertEqual(named, {name: labels for name, _ in WRITERS})
 
+    def test_every_place_that_sets_confidence_knows_the_limit_before_a_red_team(
+        self,
+    ) -> None:
+        limit = re.search(r"While an answer is at (`generation` \d+)", self.protocol)
+        assert limit, "§14 no longer says until when the limit holds"
+        texts = ["EVOLUTION.md", "templates/SCOPE_CLAUDE.md"]
+        texts += [
+            p.relative_to(ROOT).as_posix() for p in sorted(ROOT.glob("skills/*/*.md"))
+        ]
+        places = [
+            (name, row.strip()[:60], limit[1] in row)
+            for name in texts
+            for row in read(name).splitlines()
+            if LEVELS.search(row) and not row.startswith("description:")
+        ]
+        self.assertEqual(places, [(name, start, True) for name, start, _ in places])
+        self.assertLessEqual(
+            {name for name, _ in WRITERS}, {name for name, _, _ in places}
+        )
+
     def test_every_ranking_of_cruxes_runs_the_crux_test_first(self) -> None:
         test = re.search(
             r"changes what the owner does once it is settled\*\* \(the (.+?)\)",
             self.protocol,
         )
         assert test, "§14 no longer names the test"
-        aware = [(name, start) for name, start in RANKERS if test[1] in line(name, start)]
+        aware = [
+            (name, start) for name, start in RANKERS if test[1] in line(name, start)
+        ]
         self.assertEqual(aware, RANKERS)
 
 
