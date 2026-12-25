@@ -66,7 +66,7 @@ inside one, and no stop while any open decision still has work the loop may do.
                             · reframes → voicing files them itself (`reframe-<ID>-*`).
 - pushing                 : take its first row that is not OWNER-ONLY. Row 2 (map the questions) →
                             STOP("no-decisions"). Rows 5, 7-11 triggered only by OWNER-ONLY items →
-                            file those, take the next candidate; row 9's `planned` run too: only JUDGE (b) launches.
+                            file those, take the next candidate; any other `planned` run: skip, JUDGE (b) has it.
 - voicing                 : question mode only, on the question pushing named. Fill the frame from
                             SCOPE/CLAUDE.md and the sources; what only the owner knows becomes a `ruling`
                             crux, not a guess. Reframes are filed, never applied; no decision row is written.
@@ -92,8 +92,8 @@ inside one, and no stop while any open decision still has work the loop may do.
                             row, rule a `ruling` crux, adopt or reject a reframe, escalate a question or raise a
                             generation; if a verdict looks like it settles a decision, say so in `summary`.
 - experiment-design       : the top open `pilot` crux with no run pending, the active decision's first. Non-empirical
-                            → the skill rewrites its probe to `dig`. No workspace path → it records it unset. Only
-                            the owner can run it (a rollout, their users) → `runner: owner`: the GATE leaves it.
+                            → the skill rewrites its probe to `dig`. No workspace path → it records it unset. No
+                            part can be run here (a rollout, their users) → `runner: owner`: the GATE leaves it.
                             A pass/fail limit that only the owner can set and the Frame does not give (how slow is
                             too slow, how many misses) → fix a provisional one, file it as a `ruling` crux in
                             this same tick, and have the runner report raw values. Once ruled, the owner's limit

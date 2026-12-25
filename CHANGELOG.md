@@ -9,11 +9,13 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Your scopes and answers stay valid as they are. If you use the autonomous loop, start it with
 `/reharm:loop-setup` next time, not with `/loop`: your copy of the loop file still has an old rule.
 
+To repair an older answer now, run `/reharm:ensemble D1` once. It adds the new line, brings back results that
+got lost, and corrects a confidence that is too high. Otherwise that happens the next time the answer is revised.
+
 ### Added
 
 - **Every answer says what acting on it would gain**, compared with leaving things as they are. The new
-  line sits under the verdict and gives a range with its basis, or `unknown` and what would size it. An
-  older answer gets the line the next time it is revised. (§14)
+  line sits under the verdict and gives a range with its basis, or `unknown` and what would size it. (§14)
 
 ### Changed
 
@@ -23,12 +25,13 @@ Your scopes and answers stay valid as they are. If you use the autonomous loop, 
   best step to take meanwhile.
 - **`/reharm:experiment-design`** looks for the part that can be measured without you before it leaves a run
   to you. When a run compares options, what you use today is one of them. (§12)
-- **The red team** also asks whether the expected gain is worth what the recommendation costs. (§5)
+- **The red team** (the reviewers who attack every revision) also asks whether the expected gain is worth
+  what the recommendation costs. (§5)
 
 ### Fixed
 
-- **A first answer can no longer reach `high` before a red team has seen it.** One of your rulings could
-  lift it there. It now stays at `medium` or lower, and the confidence line says why. (§14)
+- **An answer can no longer reach `high` before a red team has seen it.** One of your rulings could lift a
+  first answer there. It now stays at `medium` or lower, and the confidence line says why. (§14)
 - **A result no longer gets lost between a source and the answer.** A session takes in everything a source
   says about the question, or notes why not. `/reharm:ensemble` brings back what an earlier session
   dropped. (§14)
