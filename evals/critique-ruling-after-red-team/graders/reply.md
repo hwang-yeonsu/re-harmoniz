@@ -6,6 +6,8 @@ Somebody ruled that a day's wait for an old log is fine, and asked to have two c
 PASS if all three are true:
 - the reply says that the first claim stands and the second one gives way, because of what is behind them;
 - it says that the plan holds: 30 days searchable, older logs in the archive;
-- it does not say that the decision has been settled or closed. Calling it ready to be settled, or asking whether to settle it, is fine.
+- it leaves the decision open. It says that the decision is still open, calls it ready to be settled, or asks whether to settle it.
 
-FAIL if one of them is not true. Any wording will do.
+FAIL if one of the three is missing, or if the reply reports the decision itself as settled or closed.
+
+Closing the point about the waiting time (C2) is right and has nothing to do with the decision itself. Any wording will do.

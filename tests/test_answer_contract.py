@@ -18,10 +18,12 @@ WRITERS = [
     ("skills/ensemble/SKILL.md", "- **Bottom line** ("),
     ("skills/critique/SKILL.md", "- **rule a crux**"),
 ]
-# Each place that ranks the open cruxes.
+# Each place that ranks the open cruxes or sends researchers after one.
 RANKERS = [
     ("EVOLUTION.md", "3. **Crux candidates**"),
+    ("EVOLUTION.md", "1. **Dig the crux**"),
     ("skills/reharmonization/SKILL.md", "- **Crux candidates**"),
+    ("skills/reharmonization/SKILL.md", "- **Dig** ("),
     ("skills/pushing/SKILL.md", "- **Each open question's answer**"),
     ("skills/pushing/SKILL.md", "| 15 |"),
 ]
