@@ -27,6 +27,11 @@ an older copy says that no code runs, and the loop keeps to that. The wizard ask
 - **`RUN_EXPERIMENTS: no` is about experiments in your workspace.** It no longer means that no code runs at
   all; `Trials: disabled` does.
 
+### Fixed
+
+- **Reviewers and researchers read their own instructions in full.** They could print them together with many
+  pages, and the output was cut.
+
 ## [2.1.0] — 2026-12-25
 
 Your scopes and answers stay valid as they are. If you use the autonomous loop, start it with
