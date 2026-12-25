@@ -22,6 +22,7 @@ READERS = [
     "skills/reharmonization/redteam.md",
     "skills/reharmonization/refuter.md",
     "skills/reharmonization/researcher.md",
+    "skills/reharmonization/trial.md",
     "skills/root/SKILL.md",
     "skills/root/per-source.md",
     "skills/voicing/SKILL.md",

@@ -179,7 +179,7 @@ Auto-compact; 환경변수에 `DISABLE_AUTO_COMPACT` 없음). 매 tick마다 com
 아님)로 결정됩니다:
 
 ```
-당신이 설정   RUN_EXPERIMENTS = yes            ← 유일한 스위치; no면 코드를 절대 안 돌림
+당신이 설정   RUN_EXPERIMENTS = yes            ← 유일한 스위치; no면 실험을 실행하지 않음
 자동 확인     코드 워크스페이스 경로 존재        (스코프 CLAUDE.md §2 / §12)
 자동 확인     runner 기록됨                     (노드  runner:  또는 스코프 CLAUDE.md §6 —
                                                 비어 있으면 experiment-design이 설계 시점에
@@ -188,7 +188,12 @@ Auto-compact; 환경변수에 `DISABLE_AUTO_COMPACT` 없음). 매 tick마다 com
 
 스위치가 꺼져 있거나 워크스페이스가 없으면 그 실험은 **DESIGN + handoff까지만** 됩니다:
 루프는 실행을 당신 몫으로 적재하고(`run-<ID>-<C#>`) `gate = "exec-blocked"`를 기록한 뒤 나머지
-일을 이어 갑니다. `RUN_EXPERIMENTS: no`면 코드를 아예 안 돌립니다.
+일을 이어 갑니다. `RUN_EXPERIMENTS: no`면 실험을 하나도 실행하지 않습니다.
+
+이 스위치는 당신의 코드 워크스페이스에서 돌리는 실험에만 해당합니다. 세션이 임시 폴더에서 몇 분간 해 보는
+**시험**(EVOLUTION.md §6.4)은 스위치와 상관없이 돕니다. 시험도 막으려면 스코프의 `CLAUDE.md`에
+`Trials: disabled`를 적으세요. 2.2 이전의 루프 파일에는 `no`면 코드를 돌리지 않는다고 적혀 있습니다. 그 파일을
+`/reharm:loop-setup`으로 새로 만들기 전까지는 세션도 그 약속을 지켜 시험을 하지 않습니다.
 
 **기본 runner — 빈 워크스페이스도 돕니다.** 수동 프로토콜은 runner 진입점을 명시적으로
 기록하고 절대 추론하지 않습니다(§12). 외부 진입점이 없으면 `experiment-design`이 설계

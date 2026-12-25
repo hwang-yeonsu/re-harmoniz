@@ -19,6 +19,7 @@ New here? Start with the [Quick start](../README.md#quick-start). To look up one
       │                     needs a pilot → experiment-design · needs your ruling → critique
       ▼
   dig & revise           ── isolated researchers: direct · practice · adjacent · counter
+      │                     and a trial: what can be run in minutes is run, not only read about
       │                     → the crux reading moves; verdict, conditions, confidence revised
       ▼
   red team               ── isolated lenses: premortem · alternative · transfer
@@ -89,7 +90,7 @@ The rest of the page — `## Frame`, `## Options` (the status quo, 8-bit with an
 
 ## ③ First session — `reharm:reharmonization` (writes `E0001.md`)
 
-Phase B ranks the open cruxes by value of information — *impact × uncertainty × reach* — and routes C3 to you, since only your risk appetite can settle it; you pick C1. Phase C digs it with four isolated researchers: **direct** (a second, independent evaluation), **practice** (migration write-ups and issue threads from teams that switched), **adjacent** (how earlier precision cuts in training went — fp16 needed loss scaling before it was safe), **counter** (reports of degraded quality). Two sources now disagree, so the session mints C1's evidence ledger, `claims/8bit-adam-matches-32bit-quality.md` (`serves: ["D1"]`). C1's reading moves to *holds at ≤65B in two independent reports; untested on our data* · medium, and the answer is revised around it.
+Phase B ranks the open cruxes by value of information — *impact × uncertainty × reach* — and routes C3 to you, since only your risk appetite can settle it; you pick C1. Phase C digs it with four isolated researchers: **direct** (a second, independent evaluation), **practice** (migration write-ups and issue threads from teams that switched), **adjacent** (how earlier precision cuts in training went — fp16 needed loss scaling before it was safe), **counter** (reports of degraded quality). A trial worker trains a toy model both ways in a temporary folder: the optimizer state shrinks as the arithmetic says, and a toy says nothing about quality at your scale, so C1 rests on the reading. Two sources now disagree, so the session mints C1's evidence ledger, `claims/8bit-adam-matches-32bit-quality.md` (`serves: ["D1"]`). C1's reading moves to *holds at ≤65B in two independent reports; untested on our data* · medium, and the answer is revised around it.
 
 Phase D attacks the revision. The ledger goes to the claim refuters, who judge it *as used* — their `use:` line quotes C1's reading: the evidence lens finds the claim's wording broader than its evidence (the parity reports stop at 65B), but C1 relies only on the ≤65B part, so that comes back as a note, not a refutation.
 

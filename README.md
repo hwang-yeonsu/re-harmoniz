@@ -55,6 +55,7 @@ Most commands end by naming the next one, so follow that. Usually it is 3 again,
 - **Not sure what to run next?** `/reharm:pushing` reads the current state, changes nothing, and names the next command.
 - **Only a topic, no question yet?** Run step 1 with just the folder name, then `/reharm:voicing <topic>`. It proposes 3–7 questions and you pick.
 - **Private material?** Before step 2, set `Web search: disabled` in the scope's `CLAUDE.md`. reharm then works only from what the scope holds.
+- **Sessions run small tests.** What can be tried in minutes, a session tries itself, in a temporary folder that it removes afterwards. To allow reading only, set `Trials: disabled` in the scope's `CLAUDE.md`.
 
 ### 3. Read it
 
@@ -106,7 +107,7 @@ Before you walk away:
 - **Keep the session open and the computer awake.** The loop runs inside your Claude Code session.
 - **Use auto mode, or allow the tools it needs first.** A permission prompt stops the loop until someone answers it.
 - **Set a limit.** `MAX_ITERS` caps the steps of one run, and with them the cost. One test run of 10 steps took about 30 minutes and $12 (API prices, Sonnet).
-- **Experiments run only if you set `RUN_EXPERIMENTS: yes`.** Otherwise they are designed and left to you.
+- **Experiments in your workspace run only if you set `RUN_EXPERIMENTS: yes`.** Otherwise they are designed and left to you. The short tests of a session run either way.
 - **To stop early, tell it to stop.** `/compact` is safe; `/clear` ends the loop.
 
 More in the [autonomous-loop guide](templates/loop.guide.md).

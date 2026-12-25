@@ -18,7 +18,7 @@ inside one, and no stop while any open decision still has work the loop may do.
 ## CONFIG — fill in, then leave fixed
 - SCOPE:           «absolute path to the scope (must contain .raw/ + wiki/)»
 - MAX_ITERS:       «N | inf»          ← iterations per run; the user starting /loop again starts a new count
-- RUN_EXPERIMENTS: «no | yes»         ← no = design + handoff only, never runs code; yes = may launch real
+- RUN_EXPERIMENTS: «no | yes»         ← no = design + handoff only; trials run (§6.4); yes = may launch real
                                         code once the GATE passes (ACT, experiment-design)
 - EXP_TIMEOUT:     «duration | none»  ← a running experiment older than this is abandoned and filed
 - SIBLING_SCOPE:   «absolute path | none»   ← donor scope for modal-interchange

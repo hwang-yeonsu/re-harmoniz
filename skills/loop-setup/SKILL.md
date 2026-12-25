@@ -51,7 +51,9 @@ loop starts.
    - `MAX_ITERS` — bounded 30 (recommended) / bounded, custom N / `inf`. It is a cost ceiling per run, not
      a target: the loop ends by itself once only the owner's work is left, and a question with two
      experiments takes about 15 ticks to get there
-   - `RUN_EXPERIMENTS` — `no` (recommended until an answer has a crux only a pilot or measurement can retire) / `yes`
+   - `RUN_EXPERIMENTS` — `no` (recommended until an answer has a crux only a pilot or measurement can retire) / `yes`.
+     Say with the question that `no` does not stop a session's short trials in a throwaway folder (EVOLUTION.md §6.4);
+     `Trials: disabled` in the scope `CLAUDE.md` does
    - `SIBLING_SCOPE` — `none` / one of the other detected scopes (none detected → `none`, unasked)
    - Invocation mode — dynamic, self-paced (recommended: no idle time, no job left behind) / fixed interval
      (ask the cadence, e.g. `2h`; warn it ends only via the loop's own CronDelete)

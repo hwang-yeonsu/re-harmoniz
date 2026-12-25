@@ -4,6 +4,27 @@ All notable changes to the `reharm` plugin are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] — 2026-12-26
+
+**Sessions now run code on your machine.** `/reharm:reharmonization` tries small things itself, in a temporary
+folder that it removes afterwards. To keep it to reading only, put `Trials: disabled` in the scope's `CLAUDE.md`.
+
+Nothing else changes for your scopes. If you use the autonomous loop, renew its file with `/reharm:loop-setup`:
+an older copy says that no code runs, and sessions keep to that.
+
+### Added
+
+- **What can be run in minutes is run, not only read about.** Beside the researchers, a session sends one
+  worker that tries the recommended step, a default the answer counts on, or a rough size, and records what it
+  saw as a source. It never touches your projects, accounts or paid services. (§6.4)
+- **A new recommendation is tried before the red team sees it.** A step that nobody could try is named as such
+  in the answer. (§4)
+
+### Changed
+
+- **`RUN_EXPERIMENTS: no` is about experiments in your workspace.** It no longer means that no code runs at
+  all; `Trials: disabled` does.
+
 ## [2.1.0] — 2026-12-25
 
 Your scopes and answers stay valid as they are. If you use the autonomous loop, start it with
