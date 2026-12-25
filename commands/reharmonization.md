@@ -1,5 +1,5 @@
 ---
-description: "re:Harmoniz evolution session — one cycle that makes one question's answer better: Retrospect → pick the crux with the highest value of information → dig it (direct · practice · adjacent · counter researchers) and revise the answer → red-team it (premortem · alternative · transfer) → Record. Objections become conditions, never cuts to the question."
+description: "re:Harmoniz evolution session — one cycle that makes one question's answer better: Retrospect → pick the crux with the highest value of information → dig it (direct · practice · adjacent · counter researchers), run what is cheap to run, and revise the answer → red-team it (premortem · alternative · transfer) → Record. Objections become conditions, never cuts to the question."
 ---
 
 # reharm:reharmonization — Evolution Session (5 Phases, One Cycle)

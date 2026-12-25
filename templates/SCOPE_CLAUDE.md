@@ -77,6 +77,7 @@
 
 - Content language: <!-- the language node bodies are written in, e.g. Korean (EVOLUTION.md §9); root fills it at scaffold time -->
 - Web search: enabled <!-- or: disabled — then no researcher is spawned; scans and digs re-read only what this scope holds (§6) -->
+- Trials: enabled <!-- or: disabled — then a session only reads and runs nothing itself (§6.4) -->
 - Source policy: prefer peer-reviewed / official docs / primary sources; do not cite social media, forums, or undated pages as high-confidence <!-- edit per domain; scopes the §6 evidence lens -->
 - Experiment runner (optional): <!-- external runner entry point, e.g. /autoresearch:plan — the field-experiment designer hands off here (EVOLUTION.md §12). Leave it empty to use the plugin's default runner-worker: the designer records its worker-doc path per node at design time (recorded, never inferred). A `<…>` value counts as empty. -->
 - Research escalation: <!-- external deep-research entry point (EVOLUTION.md §13) — leave unset to keep the bridge closed; pushing only recommends escalation when this is set -->

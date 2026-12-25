@@ -18,7 +18,7 @@ inside one, and no stop while any open decision still has work the loop may do.
 ## CONFIG — fill in, then leave fixed
 - SCOPE:           «absolute path to the scope (must contain .raw/ + wiki/)»
 - MAX_ITERS:       «N | inf»          ← iterations per run; the user starting /loop again starts a new count
-- RUN_EXPERIMENTS: «no | yes»         ← no = design + handoff only, never runs code; yes = may launch real
+- RUN_EXPERIMENTS: «no | yes»         ← no = design + handoff only; trials run (§6.4); yes = may launch real
                                         code once the GATE passes (ACT, experiment-design)
 - EXP_TIMEOUT:     «duration | none»  ← a running experiment older than this is abandoned and filed
 - SIBLING_SCOPE:   «absolute path | none»   ← donor scope for modal-interchange
@@ -31,7 +31,7 @@ inside one, and no stop while any open decision still has work the loop may do.
                             · no answer, or no `## Cruxes` table → voicing (it converts a 1.x page too);
                             · an `**Unresolved:**` line, an answer no red team has passed (`generation` 1), or an
                               open crux a `dig` can move (an empty or unknown probe reads as `dig`; web search
-                              disabled → only if the scope holds something on it no session has read) →
+                              disabled → only with something unread in the scope, or a trial not yet run) →
                               reharmonization;
                             · an open `pilot` crux with no run pending (no `planned` or `running` node, no open
                               `run-` notice, no landed result its answer does not link yet: that one gets a refresh)

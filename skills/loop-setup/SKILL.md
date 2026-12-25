@@ -18,11 +18,14 @@ loop starts.
 
 1. **Fast path.** If `<project>/.claude/loop.md` already exists AND its CONFIG block has no
    unfilled `«»` placeholders (one left at `EXP_TIMEOUT` is no reason to ask again — write `none` there: older
-   wizards never filled it when experiments were off): diff its non-CONFIG body against
-   `${CLAUDE_SKILL_DIR}/../../templates/loop.md`.
-   - Body matches the current template → print the current CONFIG and ask (AskUserQuestion) —
+   wizards never filled it when experiments were off): diff it against
+   `${CLAUDE_SKILL_DIR}/../../templates/loop.md`, all but the CONFIG values — the comment beside a value counts.
+   - The old file says `never runs code` → sessions now run short trials in a throwaway folder (EVOLUTION.md §6.4),
+     also with `RUN_EXPERIMENTS: no`. Say so before anything else and ask: *let them* / *keep it to reading*. The latter writes
+     `Trials: disabled` in the scope `CLAUDE.md` §6. Then refresh the file, as below.
+   - No difference → print the current CONFIG and ask (AskUserQuestion) —
      *start with this config* / *re-run the wizard* / *stop*. Start → go to step 7.
-   - Body differs (a copy from an older plugin) → say so, and recommend **refresh** as the default:
+   - It differs (a copy from an older plugin) → say so, and recommend **refresh** as the default:
      rewrite the file from the current template keeping the shown CONFIG values, then go to step 7.
      The ledger lives outside this file, so a refreshed loop resumes where the old one stopped.
      Offer *start as-is* and *stop* as the alternatives.
@@ -51,7 +54,9 @@ loop starts.
    - `MAX_ITERS` — bounded 30 (recommended) / bounded, custom N / `inf`. It is a cost ceiling per run, not
      a target: the loop ends by itself once only the owner's work is left, and a question with two
      experiments takes about 15 ticks to get there
-   - `RUN_EXPERIMENTS` — `no` (recommended until an answer has a crux only a pilot or measurement can retire) / `yes`
+   - `RUN_EXPERIMENTS` — `no` (recommended until an answer has a crux only a pilot or measurement can retire) / `yes`.
+     Say with the question that `no` does not stop a session's short trials in a throwaway folder (EVOLUTION.md §6.4);
+     `Trials: disabled` in the scope `CLAUDE.md` does
    - `SIBLING_SCOPE` — `none` / one of the other detected scopes (none detected → `none`, unasked)
    - Invocation mode — dynamic, self-paced (recommended: no idle time, no job left behind) / fixed interval
      (ask the cadence, e.g. `2h`; warn it ends only via the loop's own CronDelete)
@@ -74,7 +79,8 @@ loop starts.
    be mid-flight.
 7. **Start the loop — same invocation, no second command.** First say this once: a permission prompt
    stops an unattended loop until somebody answers it, so run it in auto mode (Shift+Tab switches) or
-   with the tools it needs already allowed. Then invoke the native loop via the Skill
+   with the tools it needs already allowed (nobody can list the commands of a trial beforehand: auto mode, or
+   `Trials: disabled` in the scope). Then invoke the native loop via the Skill
    tool: dynamic → `Skill(skill: "loop")` with empty args; interval → `Skill(skill: "loop",
    args: "<cadence>")` (the cadence ONLY — any prompt text would bypass loop.md). Then follow the
    instructions it returns: they schedule the pacing and run the first tick immediately.

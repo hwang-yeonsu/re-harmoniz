@@ -22,6 +22,7 @@ READERS = [
     "skills/reharmonization/redteam.md",
     "skills/reharmonization/refuter.md",
     "skills/reharmonization/researcher.md",
+    "skills/reharmonization/trial.md",
     "skills/root/SKILL.md",
     "skills/root/per-source.md",
     "skills/voicing/SKILL.md",
@@ -59,6 +60,16 @@ class ProtocolReadingTest(unittest.TestCase):
         lines = [line for name in READERS for line in read(ROOT / name).splitlines()]
         shut_out = [x for x in lines if limit.search(x) and "`EVOLUTION.md`" not in x]
         self.assertEqual(shut_out, [])
+
+    def test_every_worker_opens_its_instructions_alone(self) -> None:
+        """Three reviewers printed theirs together with every page they were to judge, and got stubs."""
+        spawns = [
+            found
+            for path in ROOT.glob("skills/*/SKILL.md")
+            for found in re.findall(r"read `<abs [^`]+>`(.*?)and follow it", read(path))
+        ]
+        self.assertEqual(spawns, [" in a call of its own "] * len(spawns))
+        self.assertGreaterEqual(len(spawns), 7)
 
     def test_every_command_opens_its_skill_alone(self) -> None:
         told = [path for path in COMMANDS if "in a call of their own" in read(path)]
