@@ -19,9 +19,9 @@ The answer is one Markdown page in your own folder. It opens like this (some col
 >
 > | ID | Crux | Moves the verdict how | Next probe |
 > |---|---|---|---|
-> | C1 | Does 8-bit match 32-bit quality on runs like ours? | no → reject | dig (research it) |
-> | C2 | Does our model need a stable-embedding layer? | yes → adopt only with it | dig (research it) |
-> | C3 | How large an eval-loss gap is worth the memory saved? | sets the adopt threshold | ruling (**you decide**) |
+> | C1 | Does 8-bit match 32-bit quality on runs like ours? | yes → switch; no → stay on 32-bit | dig (research it) |
+> | C2 | Does our model need a stable-embedding layer? | yes → switch with the layer on; no → switch without it | dig (research it) |
+> | C3 | How large an eval-loss gap is worth the memory saved? | some → switch if the gap stays within it; none → stay on 32-bit | ruling (**you decide**) |
 
 **Confidence** says how sound it is to act on the answer, not how certain the evidence is. Here it stays low until C1 is settled.
 

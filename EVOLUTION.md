@@ -55,17 +55,17 @@ A **research scope** is a self-contained folder anywhere (any directory tree):
 
 Every scope declares, in its `CLAUDE.md` (§10), the **practical questions it exists to answer**, written as decisions — one line each, with an ID:
 
-```markdown
-### Goal & Open Decisions
+ ```markdown
+ ### Goal & Open Decisions
 
-**Goal:** <one line: what acting on this research would accomplish>
+ **Goal:** <one line: what acting on this research would accomplish>
 
-| ID | Decision to settle | Status |
-|---|---|---|
-| D1 | For our ≤65B training runs, do we replace 32-bit Adam with 8-bit? | open |
-| D2 | Do we need a stable-embedding layer before shipping? | settled |
-| D3 | Which optimizer family do we standardize on? → split into D1, D5 | superseded |
-```
+ | ID | Decision to settle | Status |
+ |---|---|---|
+ | D1 | For our ≤65B training runs, do we replace 32-bit Adam with 8-bit? | open |
+ | D2 | Do we need a stable-embedding layer before shipping? | settled |
+ | D3 | Which optimizer family do we standardize on? → split into D1, D5 | superseded |
+ ```
 
 **Write the question the way it will be acted on.** The most useful rows name the context and the approach — *"under A, do we adopt B for G?"* — or the procedure being sought — *"how do we wire X into Y?"*. A row does not have to exist before research starts: `reharm:voicing` in topic mode (§15) maps a topic and proposes the questions worth answering, and the owner writes the rows. Each open decision gets one living answer (§14), which is where the research actually happens.
 
@@ -189,63 +189,63 @@ The one place this bites is promotion: the §3 `developing → hardened` gate do
 
 **Body structure (claim/mashup):**
 
-```markdown
-# Body — current-generation conclusion only
+ ```markdown
+ # Body — current-generation conclusion only
 
-Declarative, present tense, objections already absorbed. No change history in the body
-(git and evolution reports own the history).
+ Declarative, present tense, objections already absorbed. No change history in the body
+ (git and evolution reports own the history).
 
-## Objections & Limits
-- The CURRENT boundary conditions only — active objections and limits, each <= 2 lines,
-  present tense. Absorbing a refutation REWRITES this section to the new current set;
-  it never appends archaeology. Resolved objections, refuter narratives, adjudication
-  dates and rollback stories leave the node — the E#### report and git own them (§8).
-  Conflicts use > [!contradiction] callouts.
+ ## Objections & Limits
+ - The CURRENT boundary conditions only — active objections and limits, each <= 2 lines,
+   present tense. Absorbing a refutation REWRITES this section to the new current set;
+   it never appends archaeology. Resolved objections, refuter narratives, adjudication
+   dates and rollback stories leave the node — the E#### report and git own them (§8).
+   Conflicts use > [!contradiction] callouts.
 
-## Field Evidence
-- Append-only. Real-world validations / counterexamples / generalizations,
-  each with a wikilink to its origin (the "import" direction) and the conditions
-  the result held under (dataset, scale, hardware, hyperparameters — whatever bounds it).
-  A field result without its conditions cannot be adjudicated by the §5 reproducibility lens.
-```
+ ## Field Evidence
+ - Append-only. Real-world validations / counterexamples / generalizations,
+   each with a wikilink to its origin (the "import" direction) and the conditions
+   the result held under (dataset, scale, hardware, hyperparameters — whatever bounds it).
+   A field result without its conditions cannot be adjudicated by the §5 reproducibility lens.
+ ```
 
 ### Experiment node (field-experiment pre-registration)
 
 A separate node kind, kept in `wiki/experiments/`. It is a **design record**, not a knowledge node: it does **not** evolve, never gains a `generation`, and is excluded from frontier scoring. It exists to pre-register — *before* the run — what result would confirm or refute a crux (or a claim), so the imported field evidence (§4 Phase C) is judged against a criterion fixed in advance, not chosen post-hoc. The full procedure lives in the experiment-design skill and the bridge in §12.
 
-```yaml
----
-type: experiment
-title: "What this experiment puts under test, declarative"
-created: 2026-06-19
-updated: 2026-06-19
-status: planned                 # planned | running | imported | abandoned | retired
-claim: "[[target-claim]]"       # the claim(s)/question(s) this experiment serves — a wikilink or a list
-runner: "/autoresearch:plan"    # optional: external bridge entry point (tool-agnostic, §12); `owner` = only the owner can run it
----
+ ```yaml
+ ---
+ type: experiment
+ title: "What this experiment puts under test, declarative"
+ created: 2026-06-19
+ updated: 2026-06-19
+ status: planned                 # planned | running | imported | abandoned | retired
+ claim: "[[target-claim]]"       # the claim(s)/question(s) this experiment serves — a wikilink or a list
+ runner: "/autoresearch:plan"    # optional: external bridge entry point (tool-agnostic, §12); `owner` = only the owner can run it
+ ---
 
-## Hypothesis
-The target claim restated as the proposition under test.
+ ## Hypothesis
+ The target claim restated as the proposition under test.
 
-## Decision at stake            <!-- §12 decision gate, pre-registered -->
-- CONFIRM → <what changes **outside the wiki**: a design, build, deploy, or spend decision>
-- REFUTE  → <what changes **outside the wiki**, and it must differ from the CONFIRM row>
+ ## Decision at stake            <!-- §12 decision gate, pre-registered -->
+ - CONFIRM → <what changes **outside the wiki**: a design, build, deploy, or spend decision>
+ - REFUTE  → <what changes **outside the wiki**, and it must differ from the CONFIRM row>
 
-## Confirm / Refute             <!-- §5 reproducibility lens, pre-registered -->
-- CONFIRM if: <observable / numeric criterion fixed before the run>
-- REFUTE if:  <failure condition or counterexample fixed before the run>
+ ## Confirm / Refute             <!-- §5 reproducibility lens, pre-registered -->
+ - CONFIRM if: <observable / numeric criterion fixed before the run>
+ - REFUTE if:  <failure condition or counterexample fixed before the run>
 
-## Conditions to record         <!-- §2 Field Evidence requirement -->
-- dataset / scale / hardware / hyperparameters the result must hold under and report.
+ ## Conditions to record         <!-- §2 Field Evidence requirement -->
+ - dataset / scale / hardware / hyperparameters the result must hold under and report.
 
-## For the runner               <!-- input to the external operationalize step (§12) -->
-- goal: "<plain-language objective>"
-- shape: confirmatory | exploratory | debug
-- result_sink: .raw/experiments-results/
+ ## For the runner               <!-- input to the external operationalize step (§12) -->
+ - goal: "<plain-language objective>"
+ - shape: confirmatory | exploratory | debug
+ - result_sink: .raw/experiments-results/
 
-## Handoff
-- the exact next command, run by the user in the code workspace (never here).
-```
+ ## Handoff
+ - the exact next command, run by the user in the code workspace (never here).
+ ```
 
 **Mandatory keys:** `type: experiment`, `title`, `created`, `status`, `claim`. `claim:` is a single wikilink **or a list** — one run routinely serves several claims and even an open question at once (field-evidenced), and forcing a singular key just misdeclares that. The four evolution-mechanic keys (`confidence`, `generation`, `last_challenged`, `challenges_survived`) are **omitted by design** — an experiment node is not graded, only its imported *result* is (against the pre-registered criterion). `status` uses the experiment lifecycle, never the maturity ladder. Whoever starts the run sets `status: running` and adds `Launched <date> by <the owner ｜ the loop, session …>` under `## Handoff`, so a `running` node always says who vouches for it. **`## Decision at stake` is required for any pre-registration that is still live** (`planned`/`running`) — a pre-registration that cannot name a decision is a record-keeping exercise, not an experiment (§12 decision gate). The requirement is scoped to live nodes so the rule stays additive: records written before the gate existed already ran, and §4 forbids editing a frozen design record. `wiki-lint.py` reports a live node without the section as `experiment_missing_decision_at_stake` (**warning** — whether a named decision is *real* is a judgement the gate makes with the user, not something a linter can settle). **`retired`** is for a pre-registration whose decision died rather than whose run failed — the design record stays verbatim (§4 forbids post-hoc redefinition), only the queue state changes; it requires a pointer to the deciding source and a re-open condition, and is distinct from `abandoned` (a run that produced nothing usable). An already-`imported` experiment whose *re-run* is retired keeps `status: imported` and carries the retirement as a banner — the node is not the thing being retired, the queued re-run is.
 
@@ -607,33 +607,33 @@ The report owns the *process* (what changed and why); the answer and the node bo
 - `## Claims & pruning` — one line per crux-ledger verdict, **opening with the depth it was judged at** (§5.1): `[[node]] — full: coherence ✓ · evidence ✗ · reproducibility ✓ → 2/3` or `[[node]] — single(evidence) ✓`; a reason clause only for refuted lenses and re-judgings. One line per prune with its §3 reason, one per deprecation or promotion with its evidence. `none` when none.
 - `log.md` entries are exactly **one line** — `## [date] <skill> | <one-line summary>` — detail belongs to the report; `hot.md` stays ~500 words.
 
-```markdown
----
-type: meta
-title: "E0001 — <one-line: what moved in the answer>"
-created: 2026-06-12
-session: E0001
-decision: D1                        <!-- the question this session served (§4 Phase B) -->
-crux: C2                            <!-- the crux it dug -->
-targets: ["[[answer-x]]"]           <!-- pages revised: the answer, plus any crux ledgers -->
----
+ ```markdown
+ ---
+ type: meta
+ title: "E0001 — <one-line: what moved in the answer>"
+ created: 2026-06-12
+ session: E0001
+ decision: D1                        <!-- the question this session served (§4 Phase B) -->
+ crux: C2                            <!-- the crux it dug -->
+ targets: ["[[answer-x]]"]           <!-- pages revised: the answer, plus any crux ledgers -->
+ ---
 
-# E0001 — <one-line: what moved in the answer>
+ # E0001 — <one-line: what moved in the answer>
 
-## Question & Crux       <!-- Phase B: active question, crux candidates by value of information, the user's pick, why -->
+ ## Question & Crux       <!-- Phase B: active question, crux candidates by value of information, the user's pick, why -->
 
-## Dig                   <!-- Phase C: angles run, sources landed, adjacent transfers -->
+ ## Dig                   <!-- Phase C: angles run, sources landed, adjacent transfers -->
 
-## Answer revision       <!-- crux reading, options/cruxes added, verdict · conditions · confidence before → after -->
+ ## Answer revision       <!-- crux reading, options/cruxes added, verdict · conditions · confidence before → after -->
 
-## Red team              <!-- Phase D: per lens fatal/condition/note counts; each fatal/condition and how it was absorbed -->
+ ## Red team              <!-- Phase D: per lens fatal/condition/note counts; each fatal/condition and how it was absorbed -->
 
-## Claims & pruning      <!-- crux-ledger verdicts (depth-marked), prunes, deprecations, promotions — or "none" -->
+ ## Claims & pruning      <!-- crux-ledger verdicts (depth-marked), prunes, deprecations, promotions — or "none" -->
 
-## Decision movement     <!-- verdict changed? cruxes retired? settled / closer + what remains / unmoved + why -->
+ ## Decision movement     <!-- verdict changed? cruxes retired? settled / closer + what remains / unmoved + why -->
 
-## Next                  <!-- next crux candidates; probes handed to experiment-design / critique / escalation -->
-```
+ ## Next                  <!-- next crux candidates; probes handed to experiment-design / critique / escalation -->
+ ```
 
 `## Decision movement` is the section a reader checks first, and the one that makes a hollow session visible: three sessions of "no crux retired, verdict unchanged" is exactly what §7's fourth change-strategy trigger counts.
 
@@ -641,25 +641,25 @@ targets: ["[[answer-x]]"]           <!-- pages revised: the answer, plus any cru
 
 Master catalog, always current (§8). The **Questions** table comes first: it is the scope's scoreboard, and reading it should answer "what do we currently think we should do, and how sure are we?" without opening anything else.
 
-```markdown
-# Index — <scope name>
+ ```markdown
+ # Index — <scope name>
 
-**Questions:** 3 declared · 2 open · 1 settled (2026-06-12)
+ **Questions:** 3 declared · 2 open · 1 settled (2026-06-12)
 
-| ID | Question | Status | Answer — current verdict | Confidence | Gen | Open cruxes |
-|---|---|---|---|---|---|---|
-| D1 | ≤65B runs: replace 32-bit Adam with 8-bit? | open | [[8bit-adam-answer]] — pilot at ≤65B; adopt if the eval-loss gap stays < tol | medium | 3 | 1 |
-| D2 | Stable-embedding layer before shipping? | settled | [[stable-embedding-answer]] — yes | high | 4 | 0 |
+ | ID | Question | Status | Answer — current verdict | Confidence | Gen | Open cruxes |
+ |---|---|---|---|---|---|---|
+ | D1 | ≤65B runs: replace 32-bit Adam with 8-bit? | open | [[8bit-adam-answer]] — pilot at ≤65B; adopt if the eval-loss gap stays < tol | medium | 3 | 1 |
+ | D2 | Stable-embedding layer before shipping? | settled | [[stable-embedding-answer]] — yes | high | 4 | 0 |
 
-## Claims — crux ledgers
+ ## Claims — crux ledgers
 
-**Census:** 5 nodes · seed 1 · developing 2 · hardened 1 · evergreen 0 · deprecated 0 · pruned 1 (2026-06-12)
+ **Census:** 5 nodes · seed 1 · developing 2 · hardened 1 · evergreen 0 · deprecated 0 · pruned 1 (2026-06-12)
 
-| Node | Crux | Serves | Status | Gen | Confidence | Updated |
-|---|---|---|---|---|---|---|
-| [[claim-x]] | D1/C2 | D1 | developing | 3 | medium | 2026-06-11 |
-| [[claim-y]] | — | — | pruned | 2 | medium | 2026-06-11 |
-```
+ | Node | Crux | Serves | Status | Gen | Confidence | Updated |
+ |---|---|---|---|---|---|---|
+ | [[claim-x]] | D1/C2 | D1 | developing | 3 | medium | 2026-06-11 |
+ | [[claim-y]] | — | — | pruned | 2 | medium | 2026-06-11 |
+ ```
 
 The `**Census:**` line keeps its v1 shape (`N nodes · <status> <count> …`) because `wiki-lint.py` reads it for `census_drift`. Answers to `questions/` pages rather than decisions get a short table of their own. A long run of `—` in the `Crux` column of a scope with open questions is the signal that claims outran the cruxes — the v1 failure pattern — and the prune sweep (§4 Phase C) is where it is paid down.
 
@@ -712,46 +712,47 @@ Three phases, on the same declared-seam pattern as §12 (tool-agnostic — the p
 The answer is the unit of evolution: one page per question, kept in `wiki/deliverables/` (§2 schema: `type: deliverable`). v1 treated it as the loop's *exit* — a non-evolving snapshot written once enough claims had hardened — and that ordering was the failure. Research aimed at claims, the answer waited on them, and its confidence was pinned to the weakest one, so the most practically useful synthesis in a scope was always the least trusted page in it. 2.0 inverts it: **the answer comes first, and research exists to improve it.**
 
 - **Answer-first.** The first version is written when the question is framed (`reharm:voicing`, §15) — a provisional verdict on day one, its confidence stated honestly (usually `low`), its cruxes named. A provisional answer that says exactly what it is waiting on beats no answer, and it gives every later session a target. This is the hypothesis-driven habit good practitioners already have: state the best current answer, then work on what would change it.
-- **Identity = the question.** One answer per question (`question:` is the identity key — a decision ID, or a `questions/` wikilink for a question that is not a decision). Revisions update the same file in place and bump `updated`; versions belong to git (§8) — never a `-v2` file. Two pages that answer one question are folded by the owner (`reharm:critique`): the survivor takes every row and citation, and each folded page becomes a pointer whose `question:` links the survivor, so it answers nothing. `updated` is the date of the last revision — a session, a refresh, a re-map. Appending rows (a fusion pass), pointing a `Next probe` at its experiment node, or writing an owner ruling into a crux row (`reharm:critique`) is not a revision and leaves it.
+- **Identity = the question.** One answer per question (`question:` is the identity key — a decision ID, or a `questions/` wikilink for a question that is not a decision). Revisions update the same file in place and bump `updated`; versions belong to git (§8) — never a `-v2` file. Two pages that answer one question are folded by the owner (`reharm:critique`): the survivor takes every row and citation, and each folded page becomes a pointer whose `question:` links the survivor, so it answers nothing. `updated` is the date the page last changed — a session, a refresh, a re-map, a fusion pass that added to it. Two small edits leave it: pointing a `Next probe` at its experiment node, and writing an owner ruling into a crux row (`reharm:critique`). A new date there would make `reharm:pushing` recommend the last fusion pass again (row 16).
 
 ### Body contract
 
 Written in the scope's content language; section headings stay English (§9) so tools and lint can find them.
 
-```markdown
-# <the question, restated>
+ ```markdown
+ # <the question, restated>
 
-**Bottom line:** <≤3 lines — the verdict, the condition it rides on, the next action>
-**Confidence:** <high｜medium｜low> — <the open crux that caps it, or "robust to every open crux"> · g<generation>
+ **Bottom line:** <≤3 lines — the verdict, the condition it rides on, the next action>
+ **Confidence:** [<high｜medium｜low> for the next action, whichever way <C#> goes · verdict ]<high｜medium｜low> — <the open crux that caps it, or "robust to every open crux"> · g<generation>
 
-## Frame
-- **Context (A):** what is fixed and what is actually a choice; scale, constraints, what already exists
-- **Approach (B):** exactly what is being evaluated
-- **Reasonable means:** the criteria that decide it here — payoff, cost and effort, risk, time to value, reversibility, fit with what exists, upkeep
-- **Stakes:** one-way or two-way door — how expensive being wrong is, which sets how much evidence the verdict needs
+ ## Frame
+ - **Context (A):** what is fixed and what is actually a choice; scale, constraints, what already exists
+ - **Approach (B):** exactly what is being evaluated
+ - **Reasonable means:** the criteria that decide it here — payoff, cost and effort, risk, time to value, reversibility, fit with what exists, upkeep
+ - **Stakes:** one-way or two-way door — how expensive being wrong is, which sets how much evidence the verdict needs
 
-## Options
-| Option | Wins when | Fails when | Status |
+ ## Options
+ | Option | Wins when | Fails when | Status |
 
-## Cruxes
-| ID | Crux — the uncertainty, as a question | Moves the verdict how | Reading · confidence | Evidence | Status | Next probe |
+ ## Cruxes
+ | ID | Crux — the uncertainty, as a question | Moves the verdict how — what to do for each reading | Reading · confidence | Evidence | Status | Next probe |
 
-## Adjacent evidence
-| Field / context | What transfers | Transfers if | Bearing |
+ ## Adjacent evidence
+ | Field / context | What transfers | Transfers if | Bearing |
 
-## Answer
-<the reasoning: the verdict per option and condition, each load-bearing sentence citing its evidence inline —
- ([[source]]), ([[ledger-claim]] developing · medium · g2), (C2 resolved)>
-Also read: <[[source]] links — sources whose implications name this question but that no sentence cites>
+ ## Answer
+ <the reasoning: the verdict per option and condition, each load-bearing sentence citing its evidence inline —
+  ([[source]]), ([[ledger-claim]] developing · medium · g2), (C2 resolved)>
+ Also read: <[[source]] links — sources whose implications name this question but that no sentence cites>
 
-## Conditions & risks
-<what the verdict rides on; red-team conditions absorbed here (§5); residual risks and notes>
+ ## Conditions & risks
+ <what the verdict rides on; red-team conditions absorbed here (§5); residual risks and notes>
 
-## Next probes
-<the next dig, pilot, experiment, or owner ruling — plans are legal here, unlike in claim bodies (§2)>
-```
+ ## Next probes
+ <the next dig, pilot, experiment, or owner ruling — plans are legal here, unlike in claim bodies (§2)>
+ ```
 
 - **Cruxes** are numbered `C1, C2 …` per answer and never reused, like decision IDs. Status: `open` · `resolved` (evidence settled it) · `robust` (the action recommended in A is the same whichever way it resolves — see the cap below) · `moot` (a reframe or a resolved neighbour removed it — say which). The crux table *is* "what would change this conclusion" turned into the research agenda: every session's target comes from it (§4 Phase B).
+- **A crux changes what the owner does once it is settled.** *Moves the verdict how* says what that is for each reading (`yes → …; no → …`), judged by the answer as it stands, provisional limits included. The same either way: not a crux but a check, and it goes under `## Conditions & risks` instead (*"if we ever enable zstd, first confirm that the clients accept it"*). That holds for a new row; one already in the table stays until a session or a ruling retires it. Different only if an open ruling goes a certain way: it waits for that ruling, and its `Next probe` says so (`ruling — C2 first, then dig …`), so that no session digs it early. Once C2 is settled, by a ruling or a session, the waiting crux gets the probe named after *then*, or turns `moot`.
 - **`Next probe`** opens with its kind, so routing never has to interpret prose: `dig` (a session can move it, §4) · `pilot` (only a measurement, pilot or experiment can, §12 — the cell links its experiment node once one exists) · `ruling` (only the owner's values, priorities or risk appetite can, `reharm:critique`) · `escalate` (only a deeper external pass can, §13) — then says exactly what. A retired crux's cell reads `—`. Every skill that adds a crux row writes the kind — `dig` unless only a pilot, the owner or a deeper pass could move it. A row with a missing or unknown kind is read as `dig`, so no crux is left without a route.
 - **Options** keep the alternatives visible after a verdict is chosen. `Status`: `verdict` (the recommended option) · `alternative` (still in play) · `rejected` (say why, citing the evidence) · `open` (added, not yet judged — a fusion pass or a refresh adds them so). The red team's `alternative` lens (§5) attacks from this table, and a reframe often starts as an option that keeps winning.
 - **Adjacent evidence** is where neighbouring research enters (§16). Every row says what crosses over and under which conditions; the `transfer` lens checks those conditions against the Frame.
@@ -762,6 +763,7 @@ Also read: <[[source]] links — sources whose implications name this question b
 `confidence` says how sound it is to act on the bottom line — **not** how certain every fact behind it is. The two diverge constantly in practice, and evidence-to-decision frameworks in applied fields keep them apart for that reason: a cheap, reversible pilot can be a well-justified recommendation on weak evidence, while a costly, irreversible adoption can need more than strong evidence on one point.
 
 - **The cap.** The answer's confidence may not exceed the confidence of the weakest **open** crux that could still flip the verdict. The header names that crux — no optimism, and the reader knows where the answer would crack first.
+- **The next action can be sounder than the verdict.** When the owner can already act outside the wiki, and that step is right whichever way the capping crux goes, the header gives the step a level of its own, first: *high for the next action, whichever way C1 goes · verdict low — capped by C1 · g1*. Only a crux that could change the step itself caps that level. **A step that finds out how the capping crux goes never gets one** (a dig, a pilot, a rehearsal, a measurement, a ruling): it is always right, so its level says nothing, and the header opens with the verdict's level. Whoever rewrites the next action or changes the capping crux judges that level anew. The frontmatter and the index keep the verdict's level.
 - **Retiring a crux lifts the cap.** A crux stops capping confidence when it is **resolved** (the evidence settled it) or made **robust**: the action the answer recommends *in A* is the same whichever way the crux resolves — a staged pilot whose kill criterion observes the crux in A — pre-registered as a `type: experiment` node (§12) before the crux is marked `robust`, so the kill criterion is frozen, not editable answer text; a pilot a session proposes therefore retires its crux only from the next session on — a hedge, or a check the verdict says to run in A before acting, with the action for each outcome. *"Pilot B for two weeks; adopt if the gap stays under tolerance"* can be `high` while the crux beneath it is still `low`, because the verdict no longer depends on how it resolves. That is the decision-theoretic point the cap encodes: an uncertainty the decision is robust to has no value of information, and research spent on it is waste.
 - **Robust is not a relabel.** A condition nobody will check in A leaves the action depending on the crux, so the crux stays `open`. Nor may a verdict carve the uncertain region out of the question (*"adopt B where scale ≤ X"* when A's scale is what is unknown): that answers a narrower question than the one asked, and the red team treats it as `fatal` (§5). Only a session's revision — which its red team then attacks (§4 Phase D) — or an owner ruling (`reharm:critique`) moves a crux to `resolved`, `robust` or `moot`. A refresh (`reharm:ensemble`) or a re-map (`reharm:voicing`) never does, and neither raises confidence.
 - **Evidence certainty stays visible** — per crux, in the `Reading · confidence` column, and per cited ledger in its snapshot. Nothing is hidden by separating the two; certainty is simply no longer *averaged into* the recommendation.
@@ -773,6 +775,7 @@ Also read: <[[source]] links — sources whose implications name this question b
 - **`**Unresolved:**` lines** in `## Conditions & risks` mark what no red team has cleared: a fatal objection still standing after the re-judge (§4 Phase D), a verdict changed outside a session — by a refresh, a re-map or an owner ruling, which write the line themselves — or a session's own revision whose red team has not run yet (§4 Phase C). A session whose red team passes removes them all, since the lenses saw them and raised nothing fatal; the owner may clear one by ruling (`reharm:critique` — accept what the objection leaves standing, or overrule it with a stated reason).
 - **Answerable** = the answer has survived at least one red team (`generation` ≥ 2), no `open` crux remains that could flip the verdict, no `**Unresolved:**` line stands, and no `planned`/`running` experiment would change the bottom line. The answer is then ready to act on: the owner settles the decision (`reharm:critique` flips the row), and the crux ledgers that served it become prune candidates (§4 Phase C).
 - **Every revision links what it read.** A session, refresh or re-map links every source it read whose `## Implications` name this question — inline where it bears on the reasoning, otherwise on the `Also read:` line — so what the answer has absorbed is visible on the page itself.
+- **A measured gain stays on the page.** When a source or a field result has measured what the recommended action changes against today's setup, `## Answer` gives that figure, before → after, with its source. A revision drops it only for a better measurement or another recommendation.
 - **Stale** = the answer has not absorbed something bearing on it: a `sources/` page whose `## Implications` name this question and that the answer does not link (field results and design decisions arrive this way too, through `reharm:root`), or an owner ruling the rest of the page does not reflect yet — `reharm:critique` marks its crux row `not folded in yet`. Both clear in one refresh — it links the sources and drops the mark — so nothing stays stale by accident, and no date arithmetic decides it. A session on another question does not make it stale. The next session's Phase A absorbs it; `reharm:ensemble` refreshes it in between.
 - Excluded from frontier scoring (`boundary-score.py`) and the claim census. `wiki-lint.py` validates the §2 keys and reports `open_decision_without_answer`, `answer_missing_cruxes` (a heading inside a code fence does not count) and `duplicate_answer` (warnings).
 - **Pre-2.0 deliverables** stay valid as they are. Their four-section contract maps onto this one — `## Answer` stays, `## What would change this conclusion` becomes the crux table, `## Load-bearing seeds` becomes the crux rows' readings and evidence, `## Open caveats` becomes `## Conditions & risks` except a caveat that could flip the verdict, which becomes a crux — and the first voicing or refresh that touches one converts it (a session finds no crux table and routes to voicing, §4 Phase B). Converting keeps every citation; starts `generation` at 1 when the key is absent and writes no `last_challenged` (no red team has seen the new contract); takes a confidence no higher than the v1 page stated; and, for a page keyed to a `questions/` wikilink whose question is now a declared decision, re-keys `question:` to that decision's ID, keeps the link in the body (under `## Frame`), and flips that question page to `answered` pointing at the answer.
@@ -794,7 +797,7 @@ A chord can be voiced many ways, and choosing the voicing is half the arrangemen
 2. **Reframe check** — draft two or three alternative framings and say what each would change: *wider* (the goal behind the question — "what achieves G under A?", which admits options other than B), *narrower* (which part of B, under which part of A), *inverted* (is A really fixed, or is changing A the better move?). Reframes are **proposals**: adopting one supersedes or splits the decision (§1), an owner ruling via `reharm:critique`. Unadopted, they still feed the option map.
 3. **Landscape scan** (§6 scan mode) — isolated researcher sub-agents, one per direction: *the state of practice* for B, *the alternatives* to B, *the reference class* (where B-like approaches were tried in contexts like A, and how it went), and *neighbouring fields* that face the same structural problem (§16). Each lands the few sources worth keeping and returns a digest. **What the scope already holds on this question counts as evidence too**, with web search or without: the sources whose implications name it; the claims whose `serves:` names it (not `pruned` or `deprecated`), with their limits and field evidence — each one that carries a crux's reading is linked in that crux's row; and, when a `superseded` row points at this question (§1), the old question's answer and the sources whose implications name the old ID. What still holds there crosses over: options, citations, and crux rows with their readings, owner rulings and live experiments. A `resolved` crux that asks the same thing stays `resolved`; every other one comes in `open`, because `robust` and `moot` were judged against a verdict and a frame that are gone.
 4. **Options** — B, its variants, the alternatives including the status quo, and what the neighbouring fields do: one line each on where it wins and where it fails.
-5. **Cruxes** — from the digests, the sources and the frame: the uncertainties that would flip the verdict, ranked by value of information (§4 Phase B), each with its cheapest probe — a dig, a pilot or experiment (§12), or an owner ruling. Three to six is typical; twenty means the frame is too wide.
+5. **Cruxes** — from the digests, the sources and the frame: the uncertainties whose outcome changes what the owner does (§14), ranked by value of information (§4 Phase B), each with its cheapest probe — a dig, a pilot or experiment (§12), or an owner ruling. Up to six is typical, and one is enough; twenty means the frame is too wide.
 6. **Day-one answer** — a provisional verdict with its conditions, an honest confidence capped by the weakest open crux (§14), and the next probe. Write the answer page per §14 with `generation: 1` — unless a page already answers this question, which is re-mapped in place instead. Look for one by `question:` ID **and** by any `questions/` wikilink to the same question: a pre-2.0 page keyed to its question page is invisible to the lint's `duplicate_answer`, and missing it silently starts a second answer (convert it per §14 *Pre-2.0 deliverables*).
 
 **Topic mode** runs the scan over the topic itself — its sub-areas, schools, open problems, recent shifts, neighbouring fields — and returns **candidate questions** ranked by how much acting on their answers would matter, each phrased as a decision (*"under A, do we adopt B?"*, *"how do we wire X into Y?"*) with the context it presumes. The owner picks; only then are rows written to the decision block — the rule `reharm:root` also follows: the skill proposes, the owner decides, and no decision is ever invented on the owner's behalf. A scope with no block yet (common in pre-1.0 scopes) gets one with the picked rows (§10), plus the `**Goal:**` line in the owner's words — asked once, never drafted for them. Question mode can then run on each picked row.

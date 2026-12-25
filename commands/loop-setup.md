@@ -10,7 +10,7 @@ skill description into every session.
 
 ## Dispatch
 
-1. Read the full skill instructions from the active plugin install: `${CLAUDE_PLUGIN_ROOT}/skills/loop-setup/SKILL.md`.
+1. Read the full skill instructions from the active plugin install, in a call of their own: `${CLAUDE_PLUGIN_ROOT}/skills/loop-setup/SKILL.md`. Printed together with other files, they come back cut.
 2. Follow that SKILL.md exactly. Wherever it references `${CLAUDE_SKILL_DIR}`, treat it as `${CLAUDE_PLUGIN_ROOT}/skills/loop-setup` (so the template is at `${CLAUDE_PLUGIN_ROOT}/templates/loop.md`).
 3. Treat the user's arguments (optional: a scope path, or "dynamic"/"interval <cadence>") as:
 

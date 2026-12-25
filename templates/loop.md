@@ -55,7 +55,7 @@ inside one, and no stop while any open decision still has work the loop may do.
                             a second one.
                             · an ANSWERABLE answer (EVOLUTION.md §14) → `settle-<ID>`; if it is stale, this
                               tick refreshes it (ensemble) and a later one files it;
-                            · a crux whose probe is `ruling` → `ruling-<ID>-<C#>`;
+                            · a crux whose probe is `ruling` → `ruling-<ID>-<C#>` (not one waiting on another: `ruling — C2 first, then …`);
                             · a run the loop cannot make: the GATE fails, or it came back blocked, timed out or
                               was lost twice in one run (node `abandoned`) → `run-<ID>-<C#>`: what it needs. An abandoned
                               run is registered afresh, same criterion, only once the owner has answered that;
@@ -159,8 +159,8 @@ JUDGE finds what is left of its work.
             • `.raw/` material not yet landed, as pushing counts it → R = root;
             • an open question's answer that is stale (§14) → R = ensemble on it;
             • an open question's answer that is not ANSWERABLE yet, with no `modal-interchange` line in log.md
-              since its `updated`, where SIBLING_SCOPE holds something to cite (an answer, claim or mashup) or
-              its `## Adjacent evidence` is empty (web search disabled → only the sibling case) →
+              dated on or after its `updated`, where SIBLING_SCOPE holds something to cite (an answer, claim or
+              mashup) or its `## Adjacent evidence` is empty (web search disabled → only the sibling case) →
               R = modal-interchange on it;
             • a run this loop launched is still going → R = wait;
             • none → file every OWNER-ONLY item not yet filed; an item was PASSED OVER → STOP("stuck"), else
@@ -197,8 +197,8 @@ JUDGE finds what is left of its work.
                                   launch in the background and never wait for it:
                                   · a worker doc (.md, the default) → ONE background sub-agent told to "read
                                     <its absolute path> and follow it", with absolute paths inline: the node, the
-                                    code workspace, the sink SCOPE/.raw/experiments-results/, EVOLUTION.md. It
-                                    never touches the wiki and never judges;
+                                    code workspace, the sink SCOPE/.raw/experiments-results/. It never touches the
+                                    wiki and never judges;
                                   · a command → run it in the background, or submit it to its runner and add
                                     the job ID to that line.
                                   Never judge the result in this tick.

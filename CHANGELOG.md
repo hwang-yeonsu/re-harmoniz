@@ -4,6 +4,23 @@ All notable changes to the `reharm` plugin are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1] — 2026-12-25
+
+Your scopes and answers stay valid as they are. If you use the autonomous loop, start it with
+`/reharm:loop-setup` next time, not with `/loop`: your copy of the loop file still has the old rules.
+
+### Fixed
+
+- **Skills no longer start with half of their instructions missing.** They had Claude print the whole
+  protocol at once, and Claude Code cuts long output. They now read it one section at a time.
+- **An answer says when its next step is already safe to take.** If that step is right whichever way the
+  top crux goes, the confidence line says so first, even while the verdict itself is still `low`. (§14)
+- **Every new crux says what you would do for each outcome.** If that is the same either way,
+  `/reharm:voicing` lists it as something to check, not as a crux. If it only matters after one of your
+  rulings, it waits for that ruling. (§14)
+- **`/reharm:reharmonization`** keeps what was measured for the option it recommends, before and after. (§14)
+- **`/reharm:modal-interchange`** updates the date of an answer when it adds to it.
+
 ## [2.0.0] — 2026-12-24
 
 Every practical question now gets **one living answer on day one**, and each session improves that

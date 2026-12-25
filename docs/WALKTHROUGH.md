@@ -79,9 +79,9 @@ Voicing frames D1 — context A (≤65B runs, today's memory budget, the existin
 ## Cruxes
 | ID | Crux | Moves the verdict how | Reading · confidence | Evidence | Status | Next probe |
 |---|---|---|---|---|---|---|
-| C1 | Does 8-bit match 32-bit quality on runs like ours? | no → reject | likely · low | [[8bit-optimizers-paper]] | open | dig |
-| C2 | Does our model need a stable-embedding layer? | yes → adopt only with it | likely · medium | [[8bit-optimizers-paper]] | open | dig |
-| C3 | How large an eval-loss gap is worth the memory saved? | sets the adopt threshold | not ruled yet · low | — | open | ruling: your threshold |
+| C1 | Does 8-bit match 32-bit quality on runs like ours? | yes → switch; no → stay on 32-bit | likely · low | [[8bit-optimizers-paper]] | open | dig |
+| C2 | Does our model need a stable-embedding layer? | yes → switch with the layer on; no → switch without it | likely · medium | [[8bit-optimizers-paper]] | open | dig |
+| C3 | How large an eval-loss gap is worth the memory saved? | some → switch if the gap stays within it; none → stay on 32-bit | not ruled yet · low | — | open | ruling: your threshold |
 ```
 
 The rest of the page — `## Frame`, `## Options` (the status quo, 8-bit with and without the layer, sharded states), `## Adjacent evidence`, `## Answer`, `## Conditions & risks`, `## Next probes` — follows the same contract. A low day-one confidence is fine: a provisional answer that says exactly what it is waiting on gives every later session a target.

@@ -11,7 +11,7 @@ A spawned sub-agent does **not** inherit `${CLAUDE_PLUGIN_ROOT}` / `${CLAUDE_SKI
 - **scope config digest** — content language, `Web search` state, source policy.
 - **the open questions** — the scope's `| ID | decision | open |` rows verbatim (§1), and for each one that has a living answer: its `## Frame`, its option labels, and its `## Cruxes` rows. **This is what your implications are written against.** An empty list means the scope declared none: write implications against the scope purpose and say so in `note`.
 - **every stem under `wiki/`, and the `raw:` paths existing source pages record** — so you neither reuse a stem (a source page named like an experiment node or an answer makes every `[[stem]]` ambiguous) nor land a file twice.
-- **absolute path to `EVOLUTION.md`** — read it first. Key sections: §1 (the source page and `## Implications`), §2 (source page metadata — `origin`, `derived_from`), §6.1 (fitness appraisal: context, provenance), §6.2/§6.3 (egress hygiene + page extraction — only if you fetch a URL source), §16 (the transfer rule).
+- **`EVOLUTION.md`**, the protocol, is not passed: it is `../../EVOLUTION.md`, seen from this file's folder. Read these sections of it first: §1 (the source page and `## Implications`), §2 (source page metadata — `origin`, `derived_from`), §6.1 (fitness appraisal: context, provenance), §6.2/§6.3 (egress hygiene + page extraction — only if you fetch a URL source), §16 (the transfer rule). Not the whole file: a command's output is cut above 30,000 characters. Find the headings with `grep -n '^##'`, then read each section in a call of its own.
 
 ## Procedure
 

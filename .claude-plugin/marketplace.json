@@ -7,14 +7,14 @@
   },
   "metadata": {
     "description": "re:Harmoniz — a research loop that answers practical questions. Single-plugin marketplace.",
-    "version": "2.0.0"
+    "version": "2.0.1"
   },
   "plugins": [
     {
       "name": "reharm",
       "source": "./",
       "description": "re:Harmoniz — a research loop that answers practical questions: each question gets a living answer whose verdict-flipping cruxes steer every session, revisions are red-teamed the way practice would, and neighbouring fields enter with their transfer conditions. Skills: reharm:voicing, reharm:root, reharm:reharmonization, reharm:ensemble, reharm:critique, reharm:pushing, reharm:modal-interchange, reharm:experiment-design, reharm:loop-setup.",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": {
         "name": "hwang-yeonsu",
         "url": "https://github.com/hwang-yeonsu"

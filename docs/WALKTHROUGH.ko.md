@@ -79,9 +79,9 @@ voicing이 D1의 틀을 잡습니다 — 맥락 A(≤65B 런, 지금의 메모�
 ## Cruxes
 | ID | Crux | Moves the verdict how | Reading · confidence | Evidence | Status | Next probe |
 |---|---|---|---|---|---|---|
-| C1 | 우리 같은 런에서 8-bit가 32-bit 품질과 같은가? | 아니오 → reject | 그럴듯함 · low | [[8bit-optimizers-paper]] | open | dig |
-| C2 | 우리 모델에 안정적 임베딩 레이어가 필요한가? | 예 → 그 레이어와 함께만 adopt | 그럴듯함 · medium | [[8bit-optimizers-paper]] | open | dig |
-| C3 | 줄어드는 메모리의 대가로 eval-loss 격차를 얼마까지 감수할까? | 채택 기준선을 정함 | 아직 판정 없음 · low | — | open | ruling: 당신의 기준선 |
+| C1 | 우리 같은 런에서 8-bit가 32-bit 품질과 같은가? | 예 → 전환; 아니오 → 32-bit 유지 | 그럴듯함 · low | [[8bit-optimizers-paper]] | open | dig |
+| C2 | 우리 모델에 안정적 임베딩 레이어가 필요한가? | 예 → 그 레이어를 켜고 전환; 아니오 → 없이 전환 | 그럴듯함 · medium | [[8bit-optimizers-paper]] | open | dig |
+| C3 | 줄어드는 메모리의 대가로 eval-loss 격차를 얼마까지 감수할까? | 어느 정도는 → 격차가 그 안이면 전환; 전혀 안 됨 → 32-bit 유지 | 아직 판정 없음 · low | — | open | ruling: 당신의 기준선 |
 ```
 
 페이지의 나머지 — `## Frame`, `## Options`(현상 유지, 레이어가 있는/없는 8-bit, 샤딩한 상태), `## Adjacent evidence`, `## Answer`, `## Conditions & risks`, `## Next probes` — 도 같은 계약을 따릅니다. 첫날 신뢰도가 낮은 건 괜찮습니다. 무엇을 기다리는지 정확히 말하는 잠정 답이 이후 모든 세션에 표적을 줍니다.
