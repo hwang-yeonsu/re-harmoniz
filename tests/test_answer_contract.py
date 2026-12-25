@@ -18,6 +18,13 @@ WRITERS = [
     ("skills/ensemble/SKILL.md", "- **Bottom line** ("),
     ("skills/critique/SKILL.md", "- **rule a crux**"),
 ]
+# Each place that ranks the open cruxes.
+RANKERS = [
+    ("EVOLUTION.md", "3. **Crux candidates**"),
+    ("skills/reharmonization/SKILL.md", "- **Crux candidates**"),
+    ("skills/pushing/SKILL.md", "- **Each open question's answer**"),
+    ("skills/pushing/SKILL.md", "| 15 |"),
+]
 
 
 def read(name: str) -> str:
@@ -64,6 +71,15 @@ class AnswerContractTest(unittest.TestCase):
             for name, start in WRITERS
         }
         self.assertEqual(named, {name: labels for name, _ in WRITERS})
+
+    def test_every_ranking_of_cruxes_runs_the_crux_test_first(self) -> None:
+        test = re.search(
+            r"changes what the owner does once it is settled\*\* \(the (.+?)\)",
+            self.protocol,
+        )
+        assert test, "§14 no longer names the test"
+        aware = [(name, start) for name, start in RANKERS if test[1] in line(name, start)]
+        self.assertEqual(aware, RANKERS)
 
 
 if __name__ == "__main__":

@@ -65,7 +65,7 @@ inside one, and no stop while any open decision still has work the loop may do.
                             · claims the loop may not prune (below) → one `needs-binding`;
                             · reframes → voicing files them itself (`reframe-<ID>-*`).
 - pushing                 : take its first row that is not OWNER-ONLY. Row 2 (map the questions) →
-                            STOP("no-decisions"). Rows 5, 7, 8, 10, 11 triggered only by OWNER-ONLY items →
+                            STOP("no-decisions"). Rows 5, 7-11 triggered only by OWNER-ONLY items →
                             file those, take the next candidate.
 - voicing                 : question mode only, on the question pushing named. Fill the frame from
                             SCOPE/CLAUDE.md and the sources; what only the owner knows becomes a `ruling`
