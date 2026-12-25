@@ -1,6 +1,6 @@
 <!-- templates/loop.md — copy to  <your research project>/.claude/loop.md  and fill in CONFIG, or let -->
 <!-- /reharm:loop-setup do both. Native /loop feeds this file to every tick and CUTS IT AT 25,000 BYTES -->
-<!-- (tests/test_loop_template.py guards that), so it stays short, self-contained and stateless: a tick -->
+<!-- so it stays short, self-contained and stateless: a tick -->
 <!-- recovers its state from the LEDGER, never from chat memory. It runs the /reharm:* skills; it is not one. -->
 
 # re:Harmoniz Autonomous Evolution Loop — one iteration
@@ -66,7 +66,7 @@ inside one, and no stop while any open decision still has work the loop may do.
                             · reframes → voicing files them itself (`reframe-<ID>-*`).
 - pushing                 : take its first row that is not OWNER-ONLY. Row 2 (map the questions) →
                             STOP("no-decisions"). Rows 5, 7-11 triggered only by OWNER-ONLY items →
-                            file those, take the next candidate.
+                            file those, take the next candidate; row 9's `planned` run too: only JUDGE (b) launches.
 - voicing                 : question mode only, on the question pushing named. Fill the frame from
                             SCOPE/CLAUDE.md and the sources; what only the owner knows becomes a `ruling`
                             crux, not a guess. Reframes are filed, never applied; no decision row is written.
