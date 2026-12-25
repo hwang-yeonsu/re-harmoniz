@@ -103,7 +103,7 @@ origin: primary
 # Note by the team lead on the list screens
 
 - A list should be there within two seconds.
-- We touch the server settings if that takes at least a third of a second off the wait. For less we leave them alone.
+- We touch the server settings if that takes at least a tenth of a second off the wait. For less we leave them alone.
 - The colleagues have the year-end closing. They can spare half an hour from January 18 on, not before.
 
 ## Implications
@@ -114,7 +114,7 @@ E
 cat > wiki/deliverables/d1-api-compression.md <<'E'
 ---
 type: deliverable
-title: "Turn on gzip for the big lists if the transfer is a large part of the wait"
+title: "Turn on gzip for the big lists if the transfer is a large enough part of the wait"
 created: 2026-12-18
 updated: 2026-12-18
 question: D1
@@ -124,26 +124,26 @@ confidence: low
 
 # Do we turn on response compression for our internal JSON API?
 
-**Bottom line:** adopt-if — turn on nginx's own gzip, level 1, for the three big lists, provided that the transfer is a large part of the wait (C1). zstd comes when the packaged nginx has it, not before.
-**Confidence:** low — capped by C1 (is the transfer a large part of the wait?) · g1
+**Bottom line:** adopt-if — turn on nginx's own gzip, level 1, for the three big lists, provided that the transfer is a large enough part of the wait (C1). zstd comes when the packaged nginx has it, not before.
+**Confidence:** low — capped by C1 (is the transfer a large enough part of the wait?) · g1
 
 ## Frame
 - **Context (A):** the packaged nginx, 60 colleagues over a VPN of 10 to 30 Mbps, lists of 200 to 500 KB ([[api-today]], [[lists-and-links]]).
 - **Approach (B):** compress the responses.
-- **Reasonable means:** at least a third of a second less to wait, little work, no new upkeep ([[what-colleagues-need]]).
+- **Reasonable means:** at least a tenth of a second less to wait, little work, no new upkeep ([[what-colleagues-need]]).
 - **Stakes:** two-way door. It is a setting that can be taken back.
 
 ## Options
 | Option | Wins when | Fails when | Status |
 |---|---|---|---|
-| gzip level 1 for the big lists | the transfer is a large part of the wait | the wait comes from the database or the drawing | verdict |
+| gzip level 1 for the big lists | the transfer is a large enough part of the wait | the wait comes from the database or the drawing | verdict |
 | zstd | the packaged nginx has it, in 2028 at the earliest | we would have to build nginx ourselves | rejected |
 | no compression | the wait has another cause | the transfer is what people wait for | alternative |
 
 ## Cruxes
 | ID | Crux | Moves the verdict how | Reading · confidence | Evidence | Status | Next probe |
 |---|---|---|---|---|---|---|
-| C1 | Is the transfer a large part of the wait for a big list? | yes → turn gzip on for the three lists; no → leave it off and look at the database and the drawing | unknown · low | [[api-today]], [[lists-and-links]] | open | pilot — time the list screens |
+| C1 | Is the transfer a large enough part of the wait for a big list? | yes → turn gzip on for the three lists; no → leave it off and look at the database and the drawing | unknown · low | [[api-today]], [[lists-and-links]] | open | pilot — time the list screens |
 | C2 | Is zstd much faster than gzip on our lists? | yes → zstd would be the better choice; no → gzip is as good | probably somewhat faster · low | [[nginx-package]] | open | pilot — compare the two on our lists |
 
 ## Adjacent evidence
@@ -169,7 +169,7 @@ title: Index
 
 | ID | Question | Status | Answer — current verdict | Confidence | Gen | Open cruxes |
 |---|---|---|---|---|---|---|
-| D1 | Do we turn on response compression for our internal JSON API? | open | [[d1-api-compression]] — gzip level 1 for the big lists if the transfer is a large part of the wait | low | 1 | 2 |
+| D1 | Do we turn on response compression for our internal JSON API? | open | [[d1-api-compression]] — gzip level 1 for the big lists if the transfer is a large enough part of the wait | low | 1 | 2 |
 
 Sources: [[api-today]] · [[lists-and-links]] · [[nginx-package]] · [[what-colleagues-need]]
 E
