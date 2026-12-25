@@ -79,7 +79,8 @@ loop starts.
    be mid-flight.
 7. **Start the loop — same invocation, no second command.** First say this once: a permission prompt
    stops an unattended loop until somebody answers it, so run it in auto mode (Shift+Tab switches) or
-   with the tools it needs already allowed. Then invoke the native loop via the Skill
+   with the tools it needs already allowed (nobody can list the commands of a trial beforehand: auto mode, or
+   `Trials: disabled` in the scope). Then invoke the native loop via the Skill
    tool: dynamic → `Skill(skill: "loop")` with empty args; interval → `Skill(skill: "loop",
    args: "<cadence>")` (the cadence ONLY — any prompt text would bypass loop.md). Then follow the
    instructions it returns: they schedule the pacing and run the first tick immediately.

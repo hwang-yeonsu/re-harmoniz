@@ -38,6 +38,7 @@ SAFETY = {
     "not reachable from outside": r"on `localhost`",
     "the owner's keys stay out": r"env -i HOME=",
     "nothing outlives the worker": r"under `timeout`",
+    "a running experiment is not spoiled": r"nothing that loads the machine or measures time|no trial that loads the machine or measures time",
     "nothing is left behind": r"[Rr]emoved? (it |the folder )?afterwards",
     "nothing leaks": r"Nothing from the scope leaves the machine",
     "offline stays offline": r"`Web search: disabled`[^.]*downloads? nothing",
@@ -120,6 +121,10 @@ class TrialTest(unittest.TestCase):
         for text in (read(WORKER), section()):
             kept = [name for name, rule in SAFETY.items() if re.search(rule, text)]
             self.assertEqual(kept, list(SAFETY))
+
+    def test_only_a_session_turns_a_crux_into_a_dig_it_can_try(self) -> None:
+        """A design step that sent `pilot` rows back to be tried let them bounce between the two skills."""
+        self.assertNotIn("dig: try it", read("skills/experiment-design/SKILL.md"))
 
     def test_the_report_says_what_was_run_or_why_nothing(self) -> None:
         row = next(
