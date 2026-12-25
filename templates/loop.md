@@ -55,7 +55,7 @@ inside one, and no stop while any open decision still has work the loop may do.
                             a second one.
                             · an ANSWERABLE answer (EVOLUTION.md §14) → `settle-<ID>`; if it is stale, this
                               tick refreshes it (ensemble) and a later one files it;
-                            · a crux whose probe is `ruling` → `ruling-<ID>-<C#>`;
+                            · a crux whose probe is `ruling` → `ruling-<ID>-<C#>` (not one waiting on another: `ruling — C2 first, then …`);
                             · a run the loop cannot make: the GATE fails, or it came back blocked, timed out or
                               was lost twice in one run (node `abandoned`) → `run-<ID>-<C#>`: what it needs. An abandoned
                               run is registered afresh, same criterion, only once the owner has answered that;
