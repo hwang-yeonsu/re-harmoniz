@@ -106,7 +106,7 @@ Before you walk away:
 
 - **Keep the session open and the computer awake.** The loop runs inside your Claude Code session.
 - **Use auto mode, or allow the tools it needs first.** A permission prompt stops the loop until someone answers it.
-- **Set a limit.** `MAX_ITERS` caps the steps of one run, and with them the cost. One test run of 10 steps took about 30 minutes and $12 (API prices, Sonnet).
+- **Set a limit.** `MAX_ITERS` caps the steps of one run, and with them the cost. One test run of 10 steps took about 30 minutes and $12 (API prices, Sonnet, with 2.1, before sessions ran tests of their own).
 - **Experiments in your workspace run only if you set `RUN_EXPERIMENTS: yes`.** Otherwise they are designed and left to you. The short tests of a session run either way.
 - **To stop early, tell it to stop.** `/compact` is safe; `/clear` ends the loop.
 

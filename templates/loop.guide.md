@@ -194,7 +194,7 @@ and goes on with the rest. With `RUN_EXPERIMENTS: no` it launches no experiment.
 The switch is about experiments in your code workspace. A session's own **trials** — a few minutes
 of trying a step out in a throwaway folder (EVOLUTION.md §6.4) — run either way. To stop those,
 put `Trials: disabled` in the scope's `CLAUDE.md`. A loop file from before 2.2 promises that `no`
-runs no code at all; the sessions keep that promise until you renew the file with `/reharm:loop-setup`.
+runs no code at all; the loop keeps that promise until you renew the file with `/reharm:loop-setup`, which asks you first.
 
 **Default runner — an empty workspace still works.** The manual protocol records the
 runner entry point explicitly and never infers it (§12). With no external entry point

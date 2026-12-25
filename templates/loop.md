@@ -31,7 +31,7 @@ inside one, and no stop while any open decision still has work the loop may do.
                             · no answer, or no `## Cruxes` table → voicing (it converts a 1.x page too);
                             · an `**Unresolved:**` line, an answer no red team has passed (`generation` 1), or an
                               open crux a `dig` can move (an empty or unknown probe reads as `dig`; web search
-                              disabled → only if the scope holds something on it no session has read) →
+                              disabled → only if a trial can show it or the scope holds something unread) →
                               reharmonization;
                             · an open `pilot` crux with no run pending (no `planned` or `running` node, no open
                               `run-` notice, no landed result its answer does not link yet: that one gets a refresh)

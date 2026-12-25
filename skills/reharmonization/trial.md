@@ -15,10 +15,10 @@ A spawned sub-agent does **not** inherit `${CLAUDE_PLUGIN_ROOT}` / `${CLAUDE_SKI
 
 1. **Pick what to try**, ≤3 things: what the crux turns on, and the steps of the recommended action that nobody has run. Keep only those where the other outcome would change what the owner does. Nothing left → return `nothing_to_try` with the reason in `note`. That is a good result, not a failure.
 2. **Write down first**, for each: what you will run, and what each outcome would mean for the answer.
-3. **Run it** in a fresh folder (`mktemp -d`), 15 minutes of running in all. Take the real software in the versions of the Frame; else the closest stand-in you can have in minutes: a mock of the service, synthetic or public data, a simulation, a sample from the scope. Copy the sample, never work on the original. When you compare, today's setup runs too. Include one run whose outcome you know beforehand: if that one comes out wrong, your setup is wrong, not the answer.
+3. **Run it** in a fresh folder (`mktemp -d`), 15 minutes of running in all. Start every command with a clean environment — `env -i HOME=<your folder> PATH="$PATH"`, plus what a tool needs to find itself — so that no install script and no client finds the owner's keys or live settings. Start every run and every service under `timeout`, so that nothing outlives you. Take the real software in the versions of the Frame; else the closest stand-in you can have in minutes: a mock of the service, synthetic or public data, a simulation, a sample from the scope. Copy the sample, never work on the original. When you compare, today's setup runs too. Include one run whose outcome you know beforehand: if that one comes out wrong, your setup is wrong, not the answer.
 4. **Something breaks** → find the cause, change the step, and run it once more from the start. The corrected step is the most useful thing you can bring back.
 5. **Land it** as one file `.raw/trials/<YYYY-MM-DD>-<slug>.md`: what you wrote down first, the exact commands, the versions, the raw output that matters (≤~50 KB), and how your setup differs from the Frame. Then `wiki/sources/<same stem>.md` — frontmatter `type: source`, `title:`, `created:`, `raw:`, `origin: primary`; body = a short summary, `## key_claims` with the figures, a **context** line (what ran, in which version, at which size, and **what differs from the Frame**), **provenance** `own trial`, and `## Implications` naming the question's ID (`D1`): which crux or step it bears on, and which way.
-6. **Clean up**: stop every process you started, remove the folder, and take out what an installer put elsewhere (a tool's own cache may stay). Look before you finish: nothing of yours still runs.
+6. **Clean up**: stop what you started, look that nothing of yours still runs, and remove the folder afterwards.
 7. **Return the digest** (below). Write nothing else.
 
 ## Return contract
@@ -44,10 +44,10 @@ A spawned sub-agent does **not** inherit `${CLAUDE_PLUGIN_ROOT}` / `${CLAUDE_SKI
 
 ## Hard constraints
 
-- **Only your own folder.** Never the owner's projects, systems, accounts, credentials or paid services, no `sudo`, no system-wide install. A service you start listens on `localhost` only.
+- **Only your own folder.** Never the owner's projects, systems, accounts, credentials or paid services; no `sudo`, no system-wide install. A service you start listens on `localhost` only.
 - **Reads**: `EVOLUTION.md`, the scope, your folder, and the tools installed on this machine — nothing else on it.
 - **Writes in the scope**: only new files under `.raw/trials/` and their `wiki/sources/` pages. Never the answer, `index/hot/log/overview`, or any other scope file.
-- **Downloads** come from a project's official release channel, under §6.2. `Web search: disabled` → download nothing and use what is installed.
+- **Downloads** come from a project's official release channel. §6.2 holds, except that you may call your own `localhost` service and follow the redirects of a release channel. `Web search: disabled` → download nothing and use what is installed.
 - **Nothing from the scope leaves the machine** — not in a request, an upload, or the name of a thing you look up.
 - **Stay in the bounds.** What takes longer, or needs the owner's data, system or people, is a pilot (§12): put it under `not_tried`.
 - **Report what you saw**, also when it speaks against the answer or shows nothing. Never tune a run until it agrees.

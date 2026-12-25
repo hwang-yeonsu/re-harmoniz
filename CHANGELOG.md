@@ -10,18 +10,20 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 folder that it removes afterwards. To keep it to reading only, put `Trials: disabled` in the scope's `CLAUDE.md`.
 
 Nothing else changes for your scopes. If you use the autonomous loop, renew its file with `/reharm:loop-setup`:
-an older copy says that no code runs, and sessions keep to that.
+an older copy says that no code runs, and the loop keeps to that. The wizard asks you before it changes this.
 
 ### Added
 
 - **What can be run in minutes is run, not only read about.** Beside the researchers, a session sends one
   worker that tries the recommended step, a default the answer counts on, or a rough size, and records what it
-  saw as a source. It never touches your projects, accounts or paid services. (§6.4)
+  saw as a source. It never touches your projects, accounts, keys or paid services. (§6.4)
 - **A new recommendation is tried before the red team sees it.** A step that nobody could try is named as such
   in the answer. (§4)
 
 ### Changed
 
+- **A crux that a few minutes of running can settle is a `dig`, no longer a `pilot`.** `pilot` now means your data,
+  your system, your people, or a longer run. (§14)
 - **`RUN_EXPERIMENTS: no` is about experiments in your workspace.** It no longer means that no code runs at
   all; `Trials: disabled` does.
 

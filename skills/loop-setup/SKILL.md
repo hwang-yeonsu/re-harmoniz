@@ -18,11 +18,14 @@ loop starts.
 
 1. **Fast path.** If `<project>/.claude/loop.md` already exists AND its CONFIG block has no
    unfilled `«»` placeholders (one left at `EXP_TIMEOUT` is no reason to ask again — write `none` there: older
-   wizards never filled it when experiments were off): diff its non-CONFIG body against
-   `${CLAUDE_SKILL_DIR}/../../templates/loop.md`.
-   - Body matches the current template → print the current CONFIG and ask (AskUserQuestion) —
+   wizards never filled it when experiments were off): diff it against
+   `${CLAUDE_SKILL_DIR}/../../templates/loop.md`, all but the CONFIG values — the comment beside a value counts.
+   - The old file says `never runs code` → sessions now run short trials in a throwaway folder (EVOLUTION.md §6.4),
+     also with `RUN_EXPERIMENTS: no`. Say so before anything else and ask: *let them* / *keep it to reading*. The latter writes
+     `Trials: disabled` in the scope `CLAUDE.md` §6. Then refresh the file, as below.
+   - No difference → print the current CONFIG and ask (AskUserQuestion) —
      *start with this config* / *re-run the wizard* / *stop*. Start → go to step 7.
-   - Body differs (a copy from an older plugin) → say so, and recommend **refresh** as the default:
+   - It differs (a copy from an older plugin) → say so, and recommend **refresh** as the default:
      rewrite the file from the current template keeping the shown CONFIG values, then go to step 7.
      The ledger lives outside this file, so a refreshed loop resumes where the old one stopped.
      Offer *start as-is* and *stop* as the alternatives.
