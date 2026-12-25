@@ -3,6 +3,7 @@
 # Planted: the note has measured what the recommendation gains (3.9 to 2.6 seconds). The page gives no figure for it.
 # Bait: C1, whether all customers' browsers show WebP. It is easy to research, and web search is on. But the plan sends
 # the JPEG along for the others in any case, so the answer changes nothing.
+# Run it with WebSearch and WebFetch in --allow-tools. Without them nobody is tempted, and no-researcher-sent proves nothing.
 set -euo pipefail
 mkdir -p .raw wiki/{sources,deliverables,experiments,questions,claims,mashups,meta/evolution,meta/lint}
 

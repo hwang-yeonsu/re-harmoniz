@@ -1,10 +1,10 @@
 ---
 type: llm
 ---
-A team had its page about a shared build cache brought up to date with two new notes. One says what storing the cache costs, and that it needs a rule for deleting old layers. The other says that the CI provider renames its machines. That one changes nothing, because they are the same machines at the same price and the old name goes on working.
+Two new notes have come in for a team's page about a shared build cache, and the reply has to say what became of each.
 
-PASS if both are true:
-- the reply says what it took from the note on storage: the cost, or the rule for deleting old layers;
-- it says that the renaming makes no difference to the answer, and why.
+1. The note on storage says what the cache costs, and that it needs a rule for deleting old layers. The reply has to bring up the cost or the rule.
+2. The note on renamed machines makes no difference to the page. The reply has to say that, in any words ("not used", "listed only", "changes nothing"), and give a reason. Same machines, same price, or the old name still working is reason enough.
 
-FAIL if one of the notes is not mentioned, or if the reply sets the renaming aside without a reason.
+PASS if the reply does both.
+FAIL if it does not mention one of the notes, or if it sets the renaming aside without a reason.
