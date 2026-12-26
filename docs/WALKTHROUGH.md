@@ -118,7 +118,7 @@ Your ruling makes the answer stale, so ensemble folds what the wiki already hold
 /reharm:experiment-design D1/C1
 ```
 
-The pilot's criteria are frozen before it runs. The decision at stake is the two verdict branches — CONFIRM → switch ≤65B runs to 8-bit Adam; REFUTE → keep 32-bit and re-plan the memory budget. **Adopt** if the eval-loss gap stays within 1% with the layer on; **kill** if training diverges or the gap exceeds it; record the conditions (model size, data, hardware). The other arm is a 32-bit run, because that is what you use today, so the report also measures the memory saved. Then it hands a plain-language goal to a runner — an external one you configure, or the plugin's default runner-worker — and stops: it designs and records, and never runs code. It changes no crux's status either, but with the kill criterion frozen, a session may now mark C1 `robust`.
+The pilot's criteria are frozen before it runs. The decision at stake is the two verdict branches — CONFIRM → switch ≤65B runs to 8-bit Adam; REFUTE → keep 32-bit and re-plan the memory budget. **Adopt** if the eval-loss gap stays within 1% with the layer on; **kill** if training diverges or the gap exceeds it; record the conditions (model size, data, hardware). The other arm is a 32-bit run, because that is what you use today, so the report also measures the memory saved. Then it hands a plain-language goal to a runner — an external one you configure, or the plugin's default runner-worker — and stops: it designs and records, and never runs the experiment. It changes no crux's status either, but with the kill criterion frozen, a session may now mark C1 `robust`.
 
 ## ⑧ Dig while the pilot runs, then import the result — `reharm:reharmonization` (writes `E0002.md`, `E0003.md`)
 

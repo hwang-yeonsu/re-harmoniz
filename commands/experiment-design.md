@@ -1,5 +1,5 @@
 ---
-description: "re:Harmoniz field-experiment and pilot designer — for a crux only a measurement or a pilot can retire (or a claim stuck at the evergreen gate), pre-registers the run: hypothesis, the two verdict branches at stake, a confirm/refute (adopt/kill) criterion fixed before the run, then hands off to a runner (external, or the plugin's default runner-worker). Designs and records only; never runs code."
+description: "re:Harmoniz field-experiment and pilot designer — for a crux only a measurement or a pilot can retire (or a claim stuck at the evergreen gate), pre-registers the run: hypothesis, the two verdict branches at stake, a confirm/refute (adopt/kill) criterion fixed before the run, then hands off to a runner (external, or the plugin's default runner-worker). Has the data looked at before the criterion is fixed. Designs and records only; never runs the experiment."
 ---
 
 # reharm:experiment-design — Field-Experiment Designer (pre-registration)

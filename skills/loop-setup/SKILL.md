@@ -56,7 +56,8 @@ loop starts.
      experiments takes about 15 ticks to get there
    - `RUN_EXPERIMENTS` — `no` (recommended until an answer has a crux only a pilot or measurement can retire) / `yes`.
      Say with the question that `no` does not stop a session's short trials in a throwaway folder (EVOLUTION.md §6.4);
-     `Trials: disabled` in the scope `CLAUDE.md` does
+     `Trials: disabled` in the scope `CLAUDE.md` does. `no` does keep the loop from opening the owner's data (§6.5), so
+     its experiments are designed without a look at it
    - `SIBLING_SCOPE` — `none` / one of the other detected scopes (none detected → `none`, unasked)
    - Invocation mode — dynamic, self-paced (recommended: no idle time, no job left behind) / fixed interval
      (ask the cadence, e.g. `2h`; warn it ends only via the loop's own CronDelete)
@@ -69,6 +70,7 @@ loop starts.
      plugin's **runner-worker** (`templates/runner-worker.md`) as each node's `runner:`, and the loop
      launches it as an isolated background sub-agent that operationalizes (dry-run first) and
      executes in the workspace (the template's ACT, EXECUTE). An empty workspace is fine.
+   - A `planned` node says `designed without a look at the data` → run `/reharm:experiment-design` on its target before the start: the look goes out now, and the node is rewritten.
    - Then ask `EXP_TIMEOUT` (second AskUserQuestion: e.g. `2h` / `8h` / `none`; with `none` a run
      that hangs is waited for without limit).
 6. **Write `.claude/loop.md`.** Copy `${CLAUDE_SKILL_DIR}/../../templates/loop.md` **verbatim** — with

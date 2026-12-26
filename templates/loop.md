@@ -18,8 +18,8 @@ inside one, and no stop while any open decision still has work the loop may do.
 ## CONFIG — fill in, then leave fixed
 - SCOPE:           «absolute path to the scope (must contain .raw/ + wiki/)»
 - MAX_ITERS:       «N | inf»          ← iterations per run; the user starting /loop again starts a new count
-- RUN_EXPERIMENTS: «no | yes»         ← no = design + handoff only; trials run (§6.4); yes = may launch real
-                                        code once the GATE passes (ACT, experiment-design)
+- RUN_EXPERIMENTS: «no | yes»         ← no = design + handoff only; trials run (§6.4), your data stays shut
+                            (§6.5); yes = may launch real code once the GATE passes (ACT)
 - EXP_TIMEOUT:     «duration | none»  ← a running experiment older than this is abandoned and filed
 - SIBLING_SCOPE:   «absolute path | none»   ← donor scope for modal-interchange
 - STOP_ON:         reseed, change-strategy   ← stagnation verdicts that, when their remedy has run and not
@@ -189,9 +189,8 @@ JUDGE finds what is left of its work.
                                   one, only through the GATE — all three, checked now:
                                   1. RUN_EXPERIMENTS = yes;
                                   2. the code-workspace path in SCOPE/CLAUDE.md §2 exists;
-                                  3. a runner is recorded — the node's `runner:`, else SCOPE/CLAUDE.md §6 — and
-                                     it is not `owner`. (Neither → re-run DESIGN on its target; it records the
-                                     plugin's runner-worker.)
+                                  3. the node records a `runner:`, and it is not `owner`. (None → re-run DESIGN
+                                     on its target: it looks at the data and records one.)
                                   FLIP, FIRE, RETURN — first set the node `status: running` and add a line
                                   `Launched <ISO ts> by the loop, session <id>` under its `## Handoff`; then
                                   launch in the background and never wait for it:

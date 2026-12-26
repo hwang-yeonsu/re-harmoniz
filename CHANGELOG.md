@@ -4,6 +4,26 @@ All notable changes to the `reharm` plugin are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] — unreleased
+
+**reharm now opens the data in your code workspace.** When a scope names a workspace with data for the question, the
+files are read before the first answer is written or an experiment is designed. Nothing there is changed, and only
+figures about groups are printed and recorded: no rows, no names. To stop it, put `Trials: disabled` in the scope's
+`CLAUDE.md`; `Web search: disabled` does not stop it. A loop with `RUN_EXPERIMENTS: no` does not do it.
+
+### Added
+
+- **The data is looked at before a test is fixed on it.** `voicing` and `experiment-design` send one worker that
+  reports what is wrong with the data and which options it speaks for, also ones nobody had listed. It holds a
+  part back, and one experiment is judged on that part. The next one needs new data. (§6.5, §12)
+
+### Changed
+
+- **What a result shows beside its criterion may change the recommendation.** The answer marks it `seen, not
+  tested` and lowers its confidence. Before, a part that lost every year could stay in, because its rule was
+  registered. (§4, §14)
+- **An experiment's report also gives the outcome of every arm by group and by period.** (`runner-worker`)
+
 ## [2.2.0] — 2026-12-26
 
 **Sessions now run code on your machine.** `/reharm:reharmonization` tries small things itself, in a temporary

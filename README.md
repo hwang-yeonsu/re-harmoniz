@@ -54,8 +54,9 @@ Most commands end by naming the next one, so follow that. Usually it is 3 again,
 
 - **Not sure what to run next?** `/reharm:pushing` reads the current state, changes nothing, and names the next command.
 - **Only a topic, no question yet?** Run step 1 with just the folder name, then `/reharm:voicing <topic>`. It proposes 3–7 questions and you pick.
-- **Private material?** Before step 2, set `Web search: disabled` in the scope's `CLAUDE.md`. reharm then works only from what the scope holds.
+- **Private material?** Before step 2, set `Web search: disabled` in the scope's `CLAUDE.md`. reharm then works only from what the scope and your own data files hold.
 - **Sessions run small tests.** What can be tried in minutes, a session tries itself, in a temporary folder that it removes afterwards. To allow reading only, set `Trials: disabled` in the scope's `CLAUDE.md`.
+- **Your data is looked at first.** When the scope names a code workspace with data for the question, reharm opens the files, read-only, before it writes a first answer or designs an experiment. It prints and records figures about groups, never single rows. If the data must stay closed, set `Trials: disabled`.
 
 ### 3. Read it
 
@@ -88,7 +89,7 @@ When you run the commands yourself, reharm proposes and you decide. The autonomo
 
 | When | Run | Good to know |
 |---|---|---|
-| Only a measurement or a pilot can settle a crux | `/reharm:experiment-design D1/C1` | It fixes the adopt and kill criteria first and never runs code. You start the run, then bring its report back with `/reharm:root`. |
+| Only a measurement or a pilot can settle a crux | `/reharm:experiment-design D1/C1` | It looks at your data, fixes the adopt and kill criteria, and does not run the experiment. You start the run, then bring its report back with `/reharm:root`. |
 | You want ideas from neighbouring fields | `/reharm:modal-interchange D1` | To borrow from another scope, name both, yours first: `/reharm:modal-interchange Research_optimizers Research_serving D1` |
 | New sources or rulings are not in the answer yet | `/reharm:ensemble D1` | It rewrites the answer from what the scope already holds, without new research. |
 
@@ -107,7 +108,7 @@ Before you walk away:
 - **Keep the session open and the computer awake.** The loop runs inside your Claude Code session.
 - **Use auto mode, or allow the tools it needs first.** A permission prompt stops the loop until someone answers it.
 - **Set a limit.** `MAX_ITERS` caps the steps of one run, and with them the cost. One test run of 10 steps took about 30 minutes and $12 (API prices, Sonnet, with 2.1, before sessions ran tests of their own).
-- **Experiments in your workspace run only if you set `RUN_EXPERIMENTS: yes`.** Otherwise they are designed and left to you. The short tests of a session run either way.
+- **Experiments in your workspace run only if you set `RUN_EXPERIMENTS: yes`.** Otherwise they are designed and left to you, and the loop does not open your data. The short tests of a session run either way.
 - **To stop early, tell it to stop.** `/compact` is safe; `/clear` ends the loop.
 
 More in the [autonomous-loop guide](templates/loop.guide.md).
