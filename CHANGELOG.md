@@ -4,7 +4,7 @@ All notable changes to the `reharm` plugin are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.3.0] — unreleased
+## [2.3.0] — 2026-12-26
 
 **reharm now opens the data in your code workspace.** When a scope names a workspace with data for the question, the
 files are read before the first answer is written or an experiment is designed. Nothing there is changed, and only
