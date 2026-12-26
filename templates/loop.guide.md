@@ -182,16 +182,17 @@ at launch time (they are facts about your scope, not decisions):
 ```
 you set        RUN_EXPERIMENTS = yes            ← the only knob; no = no experiment runs
 auto-checked   the code-workspace path exists   (scope CLAUDE.md §2 / §12)
-auto-checked   a runner is recorded             (node  runner:  OR scope CLAUDE.md §6 —
-                                                 experiment-design records the plugin's
-                                                 runner-worker as the default at design time)
+auto-checked   a runner is recorded             (node  runner:  — experiment-design records
+                                                 the one in scope CLAUDE.md §6, else the plugin's
+                                                 runner-worker, at design time)
 ```
 
 If the switch is off or the workspace is missing, the experiment gets **only its DESIGN +
 handoff**: the loop files the run for you (`run-<ID>-<C#>`), records `gate = "exec-blocked"`,
 and goes on with the rest. With `RUN_EXPERIMENTS: no` it launches no experiment.
 
-The switch is about experiments in your code workspace. A session's own **trials** — a few minutes
+The switch is about your code workspace: with `no` the loop runs no experiment there and does not open
+your data for a first look either (EVOLUTION.md §6.5). A session's own **trials** — a few minutes
 of trying a step out in a throwaway folder (EVOLUTION.md §6.4) — run either way. To stop those,
 put `Trials: disabled` in the scope's `CLAUDE.md`. A loop file from before 2.2 promises that `no`
 runs no code at all; the loop keeps that promise until you renew the file with `/reharm:loop-setup`, which asks you first.

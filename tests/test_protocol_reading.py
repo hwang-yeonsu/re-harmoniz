@@ -19,6 +19,7 @@ READERS = [
     "skills/modal-interchange/SKILL.md",
     "skills/pushing/SKILL.md",
     "skills/reharmonization/SKILL.md",
+    "skills/reharmonization/look.md",
     "skills/reharmonization/redteam.md",
     "skills/reharmonization/refuter.md",
     "skills/reharmonization/researcher.md",

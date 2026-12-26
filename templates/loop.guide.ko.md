@@ -181,16 +181,17 @@ Auto-compact; 환경변수에 `DISABLE_AUTO_COMPACT` 없음). 매 tick마다 com
 ```
 당신이 설정   RUN_EXPERIMENTS = yes            ← 유일한 스위치; no면 실험을 실행하지 않음
 자동 확인     코드 워크스페이스 경로 존재        (스코프 CLAUDE.md §2 / §12)
-자동 확인     runner 기록됨                     (노드  runner:  또는 스코프 CLAUDE.md §6 —
-                                                비어 있으면 experiment-design이 설계 시점에
-                                                플러그인의 runner-worker를 기본값으로 기록)
+자동 확인     runner 기록됨                     (노드  runner:  — experiment-design이 설계 시점에
+                                                스코프 CLAUDE.md §6의 것을, 비어 있으면
+                                                플러그인의 runner-worker를 기록)
 ```
 
 스위치가 꺼져 있거나 워크스페이스가 없으면 그 실험은 **DESIGN + handoff까지만** 됩니다:
 루프는 실행을 당신 몫으로 적재하고(`run-<ID>-<C#>`) `gate = "exec-blocked"`를 기록한 뒤 나머지
 일을 이어 갑니다. `RUN_EXPERIMENTS: no`면 실험을 하나도 실행하지 않습니다.
 
-이 스위치는 당신의 코드 워크스페이스에서 돌리는 실험에만 해당합니다. 세션이 임시 폴더에서 몇 분간 해 보는
+이 스위치는 당신의 코드 워크스페이스에 관한 것입니다. `no`면 루프는 거기서 실험을 돌리지 않고, 데이터를 미리
+살펴보지도 않습니다(EVOLUTION.md §6.5). 세션이 임시 폴더에서 몇 분간 해 보는
 **시험**(EVOLUTION.md §6.4)은 스위치와 상관없이 돕니다. 시험도 막으려면 스코프의 `CLAUDE.md`에
 `Trials: disabled`를 적으세요. 2.2 이전의 루프 파일에는 `no`면 코드를 돌리지 않는다고 적혀 있습니다. 루프는 그 약속을
 지켜 시험을 하지 않습니다. `/reharm:loop-setup`으로 파일을 새로 만들 때 시험을 허용할지 먼저 묻습니다.
